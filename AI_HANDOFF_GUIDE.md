@@ -369,16 +369,35 @@ run all of section 7 verification before pushing. Never skip, never reorder.
 - Never leave a product page as an orphan with no internal links and no
   sitemap entry — orphan pages do not get indexed.
 
-### 9f. NOINDEX ADMIN PAGES ONLY
+### 9f. NOINDEX ADMIN / TOOL PAGES ONLY
 
-- `rjdU8_relwac.html` is the only intentionally-noindexed page. Never add
-  `noindex` to any product page, and never remove it from the admin page.
+- The following pages carry `<meta name="robots" content="noindex, follow">`
+  (set 2026-09-05, commit `ac67f2d`): `cart.html`, `checkout.html`,
+  `account.html`, `login.html`, `signup.html`, `track-order.html`,
+  `order-confirmed.html`, and the admin page `rjdU8_relwac.html`. These are
+  utility pages that must never rank and were the source of the GSC "soft 404"
+  cluster.
+- **Never add `noindex` to any product, category, guide, or homepage file.**
+- Keep this list in sync: if a new utility page is ever added, give it
+  `noindex, follow`.
 
 ### 9g. EXTENSIONLESS URL RULE (indexing-critical)
 
 - ALL links, canonicals, OG URLs, sitemap entries, and `products.js` `pageUrl`
-  use extensionless URLs. Cloudflare 307-redirects every `.html` URL, and
-  307-redirected URLs were the suspected cause of weak Google indexing.
+  use extensionless URLs. The origin redirects every `.html` URL to the clean
+  extensionless path, and redirect-served URLs were the suspected cause of weak
+  Google indexing.
+- **DIAGNOSIS 2026-09-06 (definitive):** the `.html` → clean redirect is a
+  **307 Temporary from GitHub Pages at the origin, NOT Cloudflare.** Confirmed by
+  (a) Cloudflare dashboard: Page Rules 0/3, Bulk Redirects empty, Redirect Rules
+  empty, Workers empty, and (b) a live probe showing the redirect fires only for
+  files that actually exist (`does-not-exist.html` → 404, no redirect) — a
+  Cloudflare URL rule cannot know whether a file exists, so it must be origin
+  logic. GitHub Pages does this natively for custom domains and **cannot be
+  changed from Cloudflare.** It is already *correct* SEO behavior (clean URL is
+  canonical; `.html` redirects into it). Treat the GSC "page with redirect" rows
+  for `.html` variants as harmless noise that Google merges over time — do NOT
+  chase them and do NOT try to "fix" the redirect.
 - After adding a page, curl-check the live extensionless URL returns 200.
 
 ### 9h. VERIFY, THEN PUSH (same as section 7)
@@ -555,32 +574,49 @@ modern replacement — submit all URLs once and Bing/Yandex crawl within hours.
 - Google does NOT use IndexNow — Google needs Search Console sitemap
   submission + ownership verification (user must do this).
 
-## 15. WHAT THE OWNER MUST DO NEXT (GSC + real citations)
+## 15. SEO / GSC STATUS 2026-09-06 + WHAT THE OWNER MUST DO NEXT
 
-1. **Verify Search Console ownership** — go to search.google.com/search-console →
-   add property → choose DNS TXT (easiest on Cloudflare). I'll handle the
-   sitemap submission + data pull once verified.
-2. **Google Business Profile** — create with +92 phone, address, photos; this is
-   the single biggest local ranking factor.
-3. **OLX Pakistan + Daraz.pk** — list products with store URL (these get crawled
-   constantly and link back).
-4. **Directories** — Locally.pk, PakistanYellowPages.com, Businesslist.pk with
+**GSC now verified (owner-exported coverage CSVs parsed 2026-09-06):** 109 known
+URLs — 46 indexed / 63 not. Breakdown and disposition:
+
+| Bucket | Count | Disposition |
+|---|---|---|
+| Page with redirect (`.html` variants) | 15 | **Harmless noise.** Origin 307 → clean URL is correct; Google merges over time. Do nothing. |
+| Redirect error | 6 | Mostly `.html`/http variants of real pages; expect them to clear after Always Use HTTPS + validation. |
+| Alternate w/ proper canonical (http://) | 12 | **Fix = Cloudflare "Always Use HTTPS".** http:// still serves 200 today. |
+| Not found (404) | 3 | `category-sandals`, `category-bridal-sandals`, `/undefined?color=` — old/dead links; nothing current generates them. Ignore. |
+| Soft 404 | 2 | `/cart` and similar tool pages — **now `noindex, follow`** (`ac67f2d`). |
+| Crawled - currently not indexed | 23 | Real product pages. **Do NOT touch until the 3–5-day Indexing API window closes** (~2026-09-06/07). |
+| Discovered - currently not indexed | 2 | Re-check after the above clears. |
+
+**Owner actions needed (Cloudflare dashboard — assistant has no access):**
+1. **SSL/TLS → Edge Certificates → turn ON "Always Use HTTPS"** — collapses the
+   12 http:// "alternate" duplicates. This is the one high-value Cloudflare
+   change left. Do NOT touch the `.html` redirect (it is origin-side and
+   correct; there are no Cloudflare rules for it — Page Rules, Bulk Redirects,
+   Redirect Rules, and Workers are all empty).
+2. Verify a DNS TXT or keep existing Search Console verification.
+3. **Google Business Profile** — create with +92 phone, address, photos.
+4. **OLX Pakistan + Daraz.pk** — list products with store URL.
+5. **Directories** — Locally.pk, PakistanYellowPages.com, Businesslist.pk with
    identical NAP.
-5. **Cloudflare returns empty 404 bodies** — 2026-09-03 a `404.html` was added
-   to the repo root (custom page with category links), but requests for missing
-   paths on mashrafshoes.store return HTTP 404 with a 0-byte body, so the custom
-   page is not being shown. Check the Cloudflare dashboard for a Custom Error
-   Page / Worker/transform rule that empties 4xx responses on this zone; if
-   none, raise a Pages support check. (GitHub itself serves custom 404.html for
-   the repo — it may be blocked only at the edge.)
-6. **Compress `images/...-anatomy.png`** (1.9 MB) — target <300 KB to protect
-   mobile LCP on the Colorful Kids Khussa page.
-7. **GSC "not indexed" (~33 pages)** — after Search Console verification
-   (item 1), request indexing for the new product page
-   `https://mashrafshoes.store/product-colorful-embroidered-kids-khussa-for-girls`
-   and re-submit the sitemap; then mirror the GSC "Pages" report data here so
-   the remaining "not indexed" causes can be triaged one-by-one.
-8. **Backlinks** — Pinterest profile (https://www.pinterest.com/ashrafshoe/)
-   is confirmed live and now linked in the homepage footer + `sameAs`. The
-   earlier Facebook share URL was dropped (HTTP 400). When the Facebook *page*
-   URL is known, add it to `sameAs` + footer too.
+
+**Assistant-done & pending:**
+- Tool pages (cart/checkout/account/login/signup/track-order/order-confirmed)
+  are `noindex, follow` (commit `ac67f2d`) — re-verify live meta after the
+  deploy, then click **Validate fix** in GSC Pages.
+- Homepage internal links (nav drawer/dropdown, `c2f3143`) + guides push lifted
+  indexed 18 → 46 between 2026-08-28 and 2026-09-04.
+- After the owner enables Always Use HTTPS, re-probe the http:// URLs (expect
+  301 → https), then re-validate in GSC.
+- IndexNow (Bing) still returns `HTTP 403 UserForbiddedToAccessSite` — see §14.
+- **Compress `images/...-anatomy.png`** (1.9 MB) — target <300 KB to protect
+  mobile LCP on the Colorful Kids Khussa page.
+- **Empty 404 bodies:** missing paths on mashrafshoes.store still return HTTP
+  404 with a 0-byte body even though a custom `404.html` exists in the repo.
+  GitHub serves the custom page only on the github.io URL; at the edge it is
+  emptied. If a custom-error page matters later, investigate Cloudflare Custom
+  Error Pages / a Worker — low priority, not blocking indexing.
+- Auto cross-poster dormant: needs `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN`,
+  `IG_USER_ID`, `IG_ACCESS_TOKEN`, `PINTEREST_ACCESS_TOKEN`,
+  `PINTEREST_BOARD_ID` from the owner.
