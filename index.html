@@ -133,8 +133,9 @@
     box-shadow:0 0 40px rgba(0,0,0,0.08);
   }
   .nav-drawer.open{ display:flex; }
-  .nav-drawer a{ text-decoration:none; color:var(--ink); font-size:16px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .nav-drawer a{ text-decoration:none; color:var(--ink); font-size:15px; padding:8px 0; border-bottom:1px solid var(--line); }
   .nav-drawer a:last-child{ border-bottom:none; }
+  .nav-drawer .drawer-h{ font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:12px 0 4px; }
   .nav-overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:199; }
   .nav-overlay.open{ display:block; }
 
@@ -298,6 +299,15 @@
   .cat-item .cat-ico{ font-size:13px; }
   .cat-item:hover{ border-color:var(--accent); color:var(--ink); }
   .cat-item.active{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .type-row{ display:flex; justify-content:center; gap:6px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-top:8px; }
+  .type-row::-webkit-scrollbar{ display:none; }
+  .type-chip{
+    background:none; border:1px dashed rgba(26,26,24,0.25); cursor:pointer;
+    padding:4px 10px; border-radius:999px; font-size:10.5px; font-weight:600;
+    color:var(--ink-soft); white-space:nowrap; transition:all .2s ease;
+  }
+  .type-chip:hover{ border-color:var(--accent); color:var(--ink); }
+  .type-chip.active{ background:#fff; border:1px solid var(--accent); color:var(--accent); }
 
   /* ============================================================
      PRODUCTS — Amazon-style dense grid, 2-up on mobile
@@ -421,6 +431,22 @@
     nav.main-nav{ display:flex; gap:28px; align-items:center; }
     nav.main-nav a{ text-decoration:none; font-size:13.5px; color:var(--ink-soft); font-weight:500; transition:color .2s ease; }
     nav.main-nav a:hover{ color:var(--ink); }
+    .nav-dd{ position:relative; }
+    .nav-dd .dd-caret{ font-size:9px; opacity:.7; margin-left:2px; }
+    .dd-panel{
+      display:none; position:absolute; top:calc(100% + 16px); left:0;
+      background:#fff; border:1px solid var(--line); border-radius:14px;
+      box-shadow:0 18px 40px rgba(0,0,0,.12);
+      grid-template-columns:repeat(3, minmax(150px, 1fr));
+      gap:4px 6px; padding:14px 10px; z-index:300;
+    }
+    .dd-panel::before{ content:''; position:absolute; top:-16px; left:0; right:0; height:16px; }
+    .nav-dd:hover .dd-panel, .nav-dd:focus-within .dd-panel{ display:grid; }
+    .dd-panel .dd-col{ display:flex; flex-direction:column; padding:2px 12px; border-right:1px solid var(--line); }
+    .dd-panel .dd-col:last-child{ border-right:none; }
+    .dd-panel .dd-h{ font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:6px; }
+    nav.main-nav .dd-panel a{ color:var(--ink); font-size:13px; padding:5px 0; white-space:nowrap; }
+    nav.main-nav .dd-panel a:hover{ color:var(--accent); }
     #menuToggle{ display:none; }
     .hero{ padding:88px 20px 72px; text-align:center; }
     .hero-inner{ max-width:760px; margin:0 auto; }
@@ -435,9 +461,28 @@
 
 <div class="nav-overlay" id="navOverlay" onclick="toggleMenu()"></div>
 <nav class="nav-drawer" id="navDrawer">
-  <a href="#shop">Shop</a>
+  <span class="drawer-h">Shop by Category</span>
+  <a href="khussa">Khussa</a>
+  <a href="chappal">Chappal</a>
+  <a href="sandals">Sandals</a>
+  <a href="slippers">Slippers</a>
+  <a href="loafers">Loafers</a>
+  <a href="bridal-sandals">Bridal &amp; Wedding</a>
+  <a href="sitemap">All Products</a>
+  <span class="drawer-h">Men · Women · Kids</span>
+  <a href="mens-chappal-and-sandals-online">Men — Chappal &amp; Sandals</a>
+  <a href="mens-loafers-online-pakistan">Men — Loafers</a>
+  <a href="ladies-khussa-online-pakistan">Women — Khussa</a>
+  <a href="bridal-and-wedding-shoes-online">Women — Bridal &amp; Party</a>
+  <a href="kids-khussa-online-pakistan">Kids — Khussa</a>
+  <span class="drawer-h">Guides &amp; Info</span>
+  <a href="wholesale">Wholesale &amp; Bulk</a>
+  <a href="khussa-price-in-pakistan">Khussa Prices</a>
+  <a href="shoe-size-guide-pakistan">Size Guide</a>
+  <a href="khussa-vs-chappal-vs-jutti">Khussa vs Chappal vs Jutti</a>
+  <a href="return-policy">Return &amp; Exchange Policy</a>
+  <span class="drawer-h">Account</span>
   <a href="deals">Discounts &amp; Deals</a>
-  <a href="#wholesale">Wholesale &amp; Bulk</a>
   <a href="account">My Account</a>
   <a href="track-order">My Orders</a>
   <a href="#about">About Us</a>
@@ -457,7 +502,37 @@
       <div class="brand serif">M Ashraf <em>Shoes</em></div>
     </div>
     <nav class="main-nav">
-      <a href="#shop">Shop</a>
+      <div class="nav-dd">
+        <a href="#shop" class="dd-toggle">Shop <span class="dd-caret">▾</span></a>
+        <div class="dd-panel">
+          <div class="dd-col">
+            <span class="dd-h">Categories</span>
+            <a href="khussa">Khussa</a>
+            <a href="chappal">Chappal</a>
+            <a href="sandals">Sandals</a>
+            <a href="slippers">Slippers</a>
+            <a href="loafers">Loafers</a>
+            <a href="bridal-sandals">Bridal &amp; Wedding</a>
+          </div>
+          <div class="dd-col">
+            <span class="dd-h">Men · Women · Kids</span>
+            <a href="mens-chappal-and-sandals-online">Men — Chappal &amp; Sandals</a>
+            <a href="mens-loafers-online-pakistan">Men — Loafers</a>
+            <a href="ladies-khussa-online-pakistan">Women — Khussa</a>
+            <a href="bridal-and-wedding-shoes-online">Women — Bridal</a>
+            <a href="kids-khussa-online-pakistan">Kids — Khussa</a>
+          </div>
+          <div class="dd-col">
+            <span class="dd-h">Guides &amp; Info</span>
+            <a href="wholesale">Wholesale</a>
+            <a href="khussa-price-in-pakistan">Khussa Prices</a>
+            <a href="shoe-size-guide-pakistan">Size Guide</a>
+            <a href="khussa-vs-chappal-vs-jutti">Khussa vs Chappal</a>
+            <a href="return-policy">Return Policy</a>
+            <a href="sitemap">All Products</a>
+          </div>
+        </div>
+      </div>
       <a href="deals">Deals</a>
       <a href="#wholesale">Wholesale</a>
       <a href="account">My Account</a>
@@ -545,6 +620,7 @@
       <option value="2501-99999">Above Rs. 2,500</option>
     </select>
   </div>
+  <div class="type-row" id="typeRow"></div>
 </section>
 
 <!-- TOP PRODUCTS -->
@@ -681,10 +757,19 @@
      ============================================================ */
   const grid = document.getElementById('grid');
   const catButtons = document.querySelectorAll('.cat-item');
+  const typeRow = document.getElementById('typeRow');
   let currentFilter = 'all';
+  let currentType = 'all';
   let currentPriceRange = '';
   let searchTerm = '';
   let selectedVariant = {};
+
+  const productType = {
+    1:'Sandals',2:'Sandals',3:'Sandals',4:'Sandals',5:'Chappal',6:'Loafers',
+    7:'Khussa',8:'Loafers',9:'Loafers',10:'Chappal',11:'Sandals',12:'Slippers',
+    13:'Slippers',14:'Sandals',15:'Sandals',16:'Khussa',17:'Sandals',18:'Sandals',
+    19:'Bridal',20:'Khussa',21:'Chappal',22:'Khussa',23:'Khussa'
+  };
 
   const swatchColors = {
     'Maroon':'#7A1F2B','Mustard':'#C6A15B','Pink':'#E8B4BC','Grey':'#9B9B93',
@@ -727,6 +812,7 @@
 
   function render(){
     let list = currentFilter === 'all' ? [...products] : products.filter(p => p.category === currentFilter);
+    if(currentType !== 'all') list = list.filter(p => productType[p.id] === currentType);
 
     if(searchTerm){
       list = list.filter(p =>
@@ -793,9 +879,29 @@
       catButtons.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentFilter = btn.dataset.cat;
+      currentType = 'all';
+      buildTypeChips();
       render();
     });
   });
+
+  function buildTypeChips(){
+    const pool = currentFilter === 'all' ? [...products] : products.filter(p => p.category === currentFilter);
+    const seen = [];
+    pool.forEach(p => { const t = productType[p.id]; if(t && !seen.includes(t)) seen.push(t); });
+    if(!seen.length){ typeRow.innerHTML = ''; return; }
+    typeRow.innerHTML = `<button class="type-chip ${currentType === 'all' ? 'active' : ''}" data-type="all">All</button>` +
+      seen.map(t => `<button class="type-chip ${currentType === t ? 'active' : ''}" data-type="${t}">${t}</button>`).join('');
+    typeRow.querySelectorAll('.type-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        typeRow.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentType = chip.dataset.type;
+        render();
+      });
+    });
+  }
+  buildTypeChips();
 
   // scroll reveal (safe — never hides content if JS fails)
   try{
