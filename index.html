@@ -773,7 +773,7 @@
             <div class="brand">${p.brand}</div>
             <div class="name">${p.name} — ${variant.color}</div>
           </a>
-          <div class="rating"><span class="stars">${starString(p.rating)}</span> ${p.rating} (${p.ratingCount})</div>
+          ${(p.rating && p.ratingCount) ? `<div class="rating"><span class="stars">${starString(p.rating)}</span> ${p.rating} (${p.ratingCount})</div>` : ''}
           <div class="swatch-row">${swatches}</div>
           <div class="price">Rs. ${p.price.toLocaleString()}${p.oldPrice ? `<span class="old">Rs. ${p.oldPrice.toLocaleString()}</span>` : ''}</div>
           ${p.inStock === false

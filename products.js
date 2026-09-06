@@ -16,8 +16,8 @@ var products = [
     category: "women",
     price: 1300,
     oldPrice: null,
-    rating: 4.6,
-    ratingCount: 12,
+    rating: null,
+    ratingCount: null,
     badge: "New",
     material: "Synthetic (rexine) strap with diamante embellishment, rubber sole",
     whatsappNumber: "923165856079",
@@ -104,8 +104,8 @@ var products = [
     category: "women",
     price: 999,
     oldPrice: null,
-    rating: 4.6,
-    ratingCount: 5,
+    rating: null,
+    ratingCount: null,
     badge: "New",
     material: "Synthetic (rexine) braided strap with rhinestone embellishment, synthetic sole",
     whatsappNumber: "923165856079",
@@ -158,8 +158,8 @@ var products = [
     category: "women",
     price: 1999,
     oldPrice: null,
-    rating: 4.5,
-    ratingCount: 9,
+    rating: null,
+    ratingCount: null,
     badge: "New",
     material: "Synthetic upper/strap with decorative embellishment and synthetic sole",
     whatsappNumber: "923165856079",
@@ -212,8 +212,8 @@ var products = [
     category: "men",
     price: 1499,
     oldPrice: null,
-    rating: 4.5,
-    ratingCount: 1,
+    rating: null,
+    ratingCount: null,
     badge: "New",
     material: "Leather-look synthetic material",
     whatsappNumber: "923165856079",
@@ -256,8 +256,8 @@ var products = [
     category: "men",
     price: 2199,
     oldPrice: 3000,
-    rating: 4.6,
-    ratingCount: 18,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -335,9 +335,9 @@ var products = [
 
     oldPrice: 3500,
 
-    rating: 4.5,
+    rating: null,
 
-    ratingCount: 11,
+    ratingCount: null,
 
     badge: "Sale",
 
@@ -419,8 +419,8 @@ var products = [
     category: "kids",
     price: 799,
     oldPrice: 1500,
-    rating: 4.5,
-    ratingCount: 3,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -488,8 +488,8 @@ var products = [
     category: "men",
     price: 2499,
     oldPrice: 3300,
-    rating: 4.5,
-    ratingCount: 8,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -573,8 +573,8 @@ var products = [
     category: "men",
     price: 2499,
     oldPrice: 3300,
-    rating: 4.6,
-    ratingCount: 7,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -641,8 +641,8 @@ var products = [
     category: "men",
     price: 1499,
     oldPrice: 2200,
-    rating: 4.5,
-    ratingCount: 9,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -712,8 +712,8 @@ var products = [
     category: "women",
     price: 1099,
     oldPrice: 1600,
-    rating: 4.5,
-    ratingCount: 8,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -829,8 +829,8 @@ var products = [
     category: "men",
     price: 1499,
     oldPrice: 1899,
-    rating: 4.5,
-    ratingCount: 6,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -892,8 +892,8 @@ var products = [
     category: "women",
     price: 1599,
     oldPrice: 2700,
-    rating: 4.5,
-    ratingCount: 7,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -954,8 +954,8 @@ var products = [
     category: "men",
     price: 1799,
     oldPrice: 2399,
-    rating: 4.5,
-    ratingCount: 6,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -1037,8 +1037,8 @@ var products = [
     category: "men",
     price: 1699,
     oldPrice: 2500,
-    rating: 4.5,
-    ratingCount: 8,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -1106,8 +1106,8 @@ var products = [
     category: "women",
     price: 1799,
     oldPrice: 2400,
-    rating: 4.8,
-    ratingCount: 12,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -1194,8 +1194,8 @@ var products = [
     category: "kids",
     price: 1399,
     oldPrice: 2000,
-    rating: 4.5,
-    ratingCount: 6,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -1264,8 +1264,8 @@ var products = [
     category: "men",
     price: 1199,
     oldPrice: 1599,
-    rating: 4.5,
-    ratingCount: 5,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -1333,8 +1333,8 @@ var products = [
     category: "women",
     price: 999,
     oldPrice: 1499,
-    rating: 4.6,
-    ratingCount: 6,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -1394,8 +1394,8 @@ var products = [
     category: "women",
     price: 1499,
     oldPrice: 1999,
-    rating: 4.6,
-    ratingCount: 6,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -1473,8 +1473,8 @@ var products = [
     category: "kids",
     price: 700,
     oldPrice: 1200,
-    rating: 4.5,
-    ratingCount: 5,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -1539,8 +1539,8 @@ var products = [
     category: "women",
     price: 1099,
     oldPrice: null,
-    rating: 4.6,
-    ratingCount: 6,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
@@ -1613,8 +1613,8 @@ var products = [
     category: "kids",
     price: 800,
     oldPrice: null,
-    rating: 4.5,
-    ratingCount: 5,
+    rating: null,
+    ratingCount: null,
     badge: "Sale",
 
     material:
