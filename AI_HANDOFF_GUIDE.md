@@ -590,12 +590,15 @@ URLs — 46 indexed / 63 not. Breakdown and disposition:
 | Discovered - currently not indexed | 2 | Re-check after the above clears. |
 
 **Owner actions needed (Cloudflare dashboard — assistant has no access):**
-1. **SSL/TLS → Edge Certificates → turn ON "Always Use HTTPS"** — collapses the
-   12 http:// "alternate" duplicates. This is the one high-value Cloudflare
-   change left. Do NOT touch the `.html` redirect (it is origin-side and
-   correct; there are no Cloudflare rules for it — Page Rules, Bulk Redirects,
-   Redirect Rules, and Workers are all empty).
-2. Verify a DNS TXT or keep existing Search Console verification.
+1. ✅ **DONE 2026-09-06 — "Always Use HTTPS" is ON.** Verified live: `http://`
+   URLs now return **301 → https** on all paths (root, products, category, and
+   `.html` guide URLs). This collapses the 12 http:// "alternate" GSC rows.
+   Do NOT touch the `.html` redirect (it is origin-side and correct; there are
+   no Cloudflare rules for it — Page Rules, Bulk Redirects, Redirect Rules, and
+   Workers are all empty).
+2. **Re-validate in GSC now** — Indexing → Pages → click **Validate fix** on
+   the http "alternate" group + the soft-404/noindex group. Expect the http://
+   and tool-page rows to clear within days.
 3. **Google Business Profile** — create with +92 phone, address, photos.
 4. **OLX Pakistan + Daraz.pk** — list products with store URL.
 5. **Directories** — Locally.pk, PakistanYellowPages.com, Businesslist.pk with
