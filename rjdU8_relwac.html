@@ -803,7 +803,11 @@
   }
 
   function renderStockModal(p){
-    const thumb = productThumb(p);
+    const variant = (p.variants || []).find(function(v){ return v.color === stockColor; });
+    const imgs = (variant && variant.images && variant.images.length) ? variant.images : (p.variants || []).reduce(function(acc, v){
+      return acc.concat(v.images || []);
+    }, []);
+    const thumb = imgs.length ? imgs[0] : '';
     document.getElementById('sm_image').innerHTML = thumb
       ? '<img src="' + thumb + '" alt="">'
       : '<span class="noimg" style="color:#aaa;font-size:.8rem;">No photo</span>';
@@ -812,7 +816,6 @@
       return '<button class="color-chip' + (v.color === stockColor ? ' active' : '') + '" data-color="' + encodeURIComponent(v.color) + '" onclick="pickColor(decodeURIComponent(this.dataset.color))">' + v.color + '</button>';
     }).join('');
 
-    const variant = (p.variants || []).find(function(v){ return v.color === stockColor; });
     const sizes = allSizesFor(p, stockColor);
     if(!sizes.length){
       document.getElementById('sm_sizes').innerHTML = '<p class="sm-empty">No sizes for this colour.</p>';
