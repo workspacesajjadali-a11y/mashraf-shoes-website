@@ -8,7 +8,7 @@
 <title>Admin — M Ashraf Shoes</title>
 <style>
   *{ box-sizing:border-box; margin:0; padding:0; }
-  body{ font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:#f4f5f3; color:#171614; padding:20px; }
+  body{ font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:#f4f5f3; color:#171614; padding:20px 20px 80px; }
   h1{ font-size:1.4rem; margin-bottom:4px; }
   .sub{ color:#666; font-size:.85rem; margin-bottom:20px; }
   .toolbar{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
@@ -58,6 +58,52 @@
   .thumb span{ position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,.55); color:#fff; font-size:.6rem; padding:2px 3px; text-align:center; }
   .modal .actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
   @media (max-width:640px){ .grid2{ grid-template-columns:1fr; } }
+
+  /* Tabs */
+  .tabs{ display:flex; gap:6px; margin-bottom:18px; border-bottom:2px solid #e3e6e2; flex-wrap:wrap; }
+  .tab-btn{ background:transparent; color:#555; border:none; border-bottom:3px solid transparent; border-radius:0; padding:12px 18px; font-size:.95rem; font-weight:600; margin-bottom:-2px; }
+  .tab-btn.active{ color:#1B5E43; border-bottom-color:#1B5E43; }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
+  /* Stock grid */
+  .stock-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; }
+  .stock-card{ background:#fff; border:1px solid #e3e6e2; border-radius:12px; overflow:hidden; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.05); transition:transform .12s, box-shadow .12s; }
+  .stock-card:hover{ transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,.1); }
+  .stock-card .img{ width:100%; aspect-ratio:1/1; background:#f0f1ef; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .stock-card .img img{ width:100%; height:100%; object-fit:cover; }
+  .stock-card .img .noimg{ color:#aaa; font-size:.75rem; }
+  .stock-card .body{ padding:9px 11px 12px; }
+  .stock-card .pname{ font-size:.82rem; font-weight:600; line-height:1.2; margin-bottom:5px; }
+  .stock-card .pmeta{ font-size:.72rem; color:#777; display:flex; justify-content:space-between; gap:6px; }
+  .pill{ font-size:.65rem; padding:2px 7px; border-radius:20px; font-weight:600; }
+  .pill-on{ background:#e4f2eb; color:#1B5E43; }
+  .pill-off{ background:#fbe7e5; color:#B3261E; }
+
+  /* Stock detail modal */
+  .stock-modal{ background:#fff; border-radius:14px; max-width:900px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,.28); overflow:hidden; }
+  .stock-modal .sm-head{ display:flex; justify-content:space-between; align-items:flex-start; padding:18px 20px 0; }
+  .stock-modal .sm-close{ background:#f0f1ef; border:none; width:34px; height:34px; border-radius:50%; font-size:1.1rem; line-height:1; cursor:pointer; }
+  .sm-body{ display:grid; grid-template-columns:320px 1fr; gap:20px; padding:14px 20px 20px; }
+  .sm-image{ width:100%; aspect-ratio:1/1; border-radius:12px; overflow:hidden; background:#f0f1ef; display:flex; align-items:center; justify-content:center; }
+  .sm-image img{ width:100%; height:100%; object-fit:cover; }
+  .sm-info h2{ font-size:1.15rem; margin-bottom:3px; }
+  .sm-info .sm-price{ color:#1B5E43; font-weight:700; font-size:1rem; margin-bottom:14px; }
+  .sm-label{ font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#888; margin:14px 0 7px; }
+  .color-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .color-chip{ padding:8px 14px; border-radius:20px; border:1.5px solid #d6dcd8; background:#fff; font-size:.82rem; font-weight:600; cursor:pointer; }
+  .color-chip.active{ border-color:#1B5E43; background:#1B5E43; color:#fff; }
+  .size-chips{ display:flex; flex-wrap:wrap; gap:9px; }
+  .size-chip{ min-width:64px; padding:10px 8px; border-radius:10px; border:1.5px solid #cfe8da; background:#eef6f1; color:#1B5E43; cursor:pointer; text-align:center; font-weight:700; font-size:.9rem; }
+  .size-chip .q{ display:block; font-size:.62rem; font-weight:600; opacity:.85; margin-top:2px; }
+  .size-chip.off{ border-color:#f0c9c5; background:#fbe7e5; color:#B3261E; }
+  .size-chip small{ display:block; font-size:.6rem; font-weight:600; margin-top:2px; }
+  .sm-actions{ display:flex; gap:10px; margin-top:18px; align-items:center; flex-wrap:wrap; }
+  .sm-empty{ color:#888; font-size:.85rem; }
+  @media (max-width:720px){
+    .sm-body{ grid-template-columns:1fr; }
+    .sm-image{ max-width:280px; }
+  }
 </style>
   <meta name="p:domain_verify" content="91c137f4a89057e716103e1a3fd86f19"/>
 </head>
@@ -96,41 +142,83 @@
 
 <div id="appRoot" style="display:none;">
 
-<h1>M Ashraf Shoes — Inventory &amp; Price Manager</h1>
-<p class="sub">New orders appear below automatically. Confirm an order to remove that size from stock, or dismiss it to keep the size available. Changes can be saved live to the website without replacing <code>products.js</code>.</p>
+<h1>M Ashraf Shoes — Admin</h1>
+<p class="sub">Manage products, orders and stock. Changes save live to the website.</p>
 
-<section class="alerts">
-  <h2>Recent orders</h2>
-  <p class="hint">Set an order to Delivered to subtract the sold quantity from stock automatically.</p>
-  <div id="ordersList">Loading orders…</div>
-</section>
-
-<section class="alerts">
-  <h2>Order notifications</h2>
-  <p class="hint">When a customer orders a size, confirm it to mark that size out of stock, or dismiss it if you still have it.</p>
-  <div id="alertsList">Loading order notifications…</div>
-</section>
-
-<div class="toolbar">
-  <input type="text" id="search" class="search" placeholder="Search by product name..." oninput="render()">
-  <button class="btn-primary" onclick="openAdd()">+ Add product</button>
-  <button class="btn-outline" onclick="toggleBadges()">Toggle Sale Badges</button>
-  <button class="btn-outline" onclick="setAllFreeDelivery()">All Free Delivery</button>
-  <button class="btn-outline" onclick="applyDiscount()">Apply Discount %</button>
-  <select id="discountPct" style="padding:10px;border-radius:8px;border:1px solid #ccc;">
-    <option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option>
-  </select>
+<div class="tabs">
+  <button class="tab-btn active" data-tab="products" onclick="switchTab('products')">Product Manager</button>
+  <button class="tab-btn" data-tab="orders" onclick="switchTab('orders')">Orders</button>
+  <button class="tab-btn" data-tab="stock" onclick="switchTab('stock')">Stock</button>
 </div>
 
-<div style="overflow-x:auto;">
-<table>
-<thead>
-<tr>
-  <th>ID</th><th>Product</th><th>Sale Price (Rs)</th><th>Original Price (Rs)</th><th>On Sale</th><th>Badge</th><th>Delivery Charge (Rs)</th><th>In Stock</th><th>Colors</th>
-</tr>
-</thead>
-<tbody id="rows"></tbody>
-</table>
+<div class="tab-panel active" id="tab-products">
+  <div class="toolbar">
+    <input type="text" id="search" class="search" placeholder="Search by product name..." oninput="render()">
+    <button class="btn-primary" onclick="openAdd()">+ Add product</button>
+    <button class="btn-outline" onclick="toggleBadges()">Toggle Sale Badges</button>
+    <button class="btn-outline" onclick="setAllFreeDelivery()">All Free Delivery</button>
+    <button class="btn-outline" onclick="applyDiscount()">Apply Discount %</button>
+    <select id="discountPct" style="padding:10px;border-radius:8px;border:1px solid #ccc;">
+      <option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option>
+    </select>
+  </div>
+
+  <div style="overflow-x:auto;">
+  <table>
+  <thead>
+  <tr>
+    <th>ID</th><th>Product</th><th>Sale Price (Rs)</th><th>Original Price (Rs)</th><th>On Sale</th><th>Badge</th><th>Delivery Charge (Rs)</th><th>In Stock</th><th>Colors</th>
+  </tr>
+  </thead>
+  <tbody id="rows"></tbody>
+  </table>
+  </div>
+</div>
+
+<div class="tab-panel" id="tab-orders">
+  <section class="alerts">
+    <h2>Recent orders</h2>
+    <p class="hint">Set an order to Delivered to subtract the sold quantity from stock automatically.</p>
+    <div id="ordersList">Loading orders…</div>
+  </section>
+
+  <section class="alerts">
+    <h2>Order notifications</h2>
+    <p class="hint">When a customer orders a size, confirm it to mark that size out of stock, or dismiss it if you still have it.</p>
+    <div id="alertsList">Loading order notifications…</div>
+  </section>
+</div>
+
+<div class="tab-panel" id="tab-stock">
+  <div class="toolbar">
+    <input type="text" id="stockSearch" class="search" placeholder="Search product..." oninput="renderStock()">
+  </div>
+  <p class="sub" style="margin-top:-6px;">Tap a product to open it. Pick a colour, then tap a size to mark it out of stock (red) or back in stock (green).</p>
+  <div class="stock-grid" id="stockGrid"></div>
+</div>
+
+<div class="modal-back" id="stockModal">
+  <div class="stock-modal">
+    <div class="sm-head">
+      <div>
+        <h2 id="sm_title" style="font-size:1.15rem;">Product</h2>
+        <div class="sm-price" id="sm_price"></div>
+      </div>
+      <button class="sm-close" onclick="closeStock()" aria-label="Close">&times;</button>
+    </div>
+    <div class="sm-body">
+      <div class="sm-image" id="sm_image"></div>
+      <div class="sm-info">
+        <div class="sm-label">Colour</div>
+        <div class="color-chips" id="sm_colors"></div>
+        <div class="sm-label">Sizes — tap to toggle</div>
+        <div class="size-chips" id="sm_sizes"></div>
+        <div class="sm-actions">
+          <span id="sm_status" style="font-size:.82rem;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="modal-back" id="addModal">
@@ -209,7 +297,7 @@
     }).join('');
   }
 
-  function mark(){ dirty = true; document.getElementById('status').innerHTML = '<span class="ok">Changes pending — remember to download.</span>'; }
+  function mark(){ dirty = true; document.getElementById('status').innerHTML = '<span class="ok">Changes pending — click Save changes.</span>'; }
 
   function toggleStock(id, el){
     const p = products.find(x => x.id === id);
@@ -532,7 +620,7 @@
     window.SupabaseStore.loadProducts().then(function(dbProducts){
       if(!dbProducts || !dbProducts.length) return;
       window.products = window.SupabaseStore.mergeProducts(window.products, dbProducts);
-      render();
+      render(); renderStock();
     }).catch(function(){});
   }
 
@@ -568,7 +656,18 @@
   function applyVariants(productId, variants, inStock){
     const p = products.find(x => x.id === Number(productId));
     if(!p) return;
-    if(Array.isArray(variants)) p.variants = variants;
+    if(Array.isArray(variants)){
+      const before = {};
+      (p.variants || []).forEach(function(v){ before[v.color] = (v.sizes || []).map(Number); });
+      p.variants = variants;
+      p.stockQty = p.stockQty || {};
+      variants.forEach(function(v){
+        const now = (v.sizes || []).map(Number);
+        (before[v.color] || []).forEach(function(s){
+          if(now.indexOf(s) === -1) p.stockQty[v.color + '|' + s] = 0;
+        });
+      });
+    }
     if(typeof inStock === 'boolean') p.inStock = inStock;
   }
 
@@ -579,7 +678,7 @@
         applyVariants(res.product_id, res.variants, anySizes);
         document.getElementById('status').innerHTML = '<span class="ok">Size marked out of stock and saved live.</span>';
       }
-      render(); refreshAlerts();
+      render(); renderStock(); refreshAlerts();
     }).catch(function(err){
       document.getElementById('status').innerHTML = '<span class="err">Confirm failed: ' + (err && err.message) + '</span>';
     });
@@ -619,6 +718,179 @@
       document.getElementById('status').innerHTML = '<span class="err">Save failed: ' + (err && err.message) + '</span>';
     });
   }
+
+  /* ---------------- TABS ---------------- */
+
+  function switchTab(name){
+    document.querySelectorAll('.tab-btn').forEach(function(b){
+      b.classList.toggle('active', b.dataset.tab === name);
+    });
+    document.querySelectorAll('.tab-panel').forEach(function(p){
+      p.classList.toggle('active', p.id === 'tab-' + name);
+    });
+    if(name === 'stock') renderStock();
+    if(name === 'orders'){ refreshOrders(); refreshAlerts(); }
+  }
+
+  /* ---------------- STOCK GRID + MODAL ---------------- */
+
+  let stockColor = null;
+
+  function productThumb(p){
+    const v = (p.variants || []).find(function(x){ return x.images && x.images.length; });
+    return v ? v.images[0] : '';
+  }
+
+  function sizeStock(p, color, size){
+    const q = p.stockQty || {};
+    return q[color + '|' + size];
+  }
+
+  /* Union of currently-available sizes and any sizes recorded in stockQty
+     for this colour (e.g. ones marked 0 / out of stock), so the modal can
+     always show every size and let you toggle it back in. */
+  function allSizesFor(p, color){
+    const set = {};
+    const variant = (p.variants || []).find(function(v){ return v.color === color; });
+    (variant && variant.sizes ? variant.sizes : []).forEach(function(s){ set[Number(s)] = true; });
+    const q = p.stockQty || {};
+    Object.keys(q).forEach(function(k){
+      const parts = k.split('|');
+      if(parts[0] === color && parts[1] !== '' && !isNaN(Number(parts[1]))) set[Number(parts[1])] = true;
+    });
+    return Object.keys(set).map(Number).sort(function(a, b){ return a - b; });
+  }
+
+  function renderStock(){
+    const wrap = document.getElementById('stockGrid');
+    if(!wrap) return;
+    const q = (document.getElementById('stockSearch').value || '').toLowerCase();
+    const list = (window.products || []).filter(function(p){
+      return !q || p.name.toLowerCase().indexOf(q) !== -1;
+    });
+    if(!list.length){ wrap.innerHTML = '<p class="sm-empty">No products found.</p>'; return; }
+    wrap.innerHTML = list.map(function(p){
+      const thumb = productThumb(p);
+      const totalSizes = (p.variants || []).reduce(function(n, v){ return n + (v.sizes ? v.sizes.length : 0); }, 0);
+      const colors = (p.variants || []).length;
+      const on = p.inStock !== false && totalSizes > 0;
+      return '<div class="stock-card" onclick="openStock(' + p.id + ')">' +
+        '<div class="img">' + (thumb ? '<img src="' + thumb + '" loading="lazy">' : '<span class="noimg">No photo</span>') + '</div>' +
+        '<div class="body">' +
+          '<div class="pname">' + p.name + '</div>' +
+          '<div class="pmeta"><span>' + colors + ' colour' + (colors === 1 ? '' : 's') + ' · ' + totalSizes + ' size' + (totalSizes === 1 ? '' : 's') + '</span>' +
+          '<span class="pill ' + (on ? 'pill-on' : 'pill-off') + '">' + (on ? 'In stock' : 'Out') + '</span></div>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  let currentStockId = null;
+
+  function openStock(id){
+    const p = (window.products || []).find(function(x){ return x.id === Number(id); });
+    if(!p) return;
+    currentStockId = p.id;
+    stockColor = (p.variants && p.variants[0]) ? p.variants[0].color : null;
+    document.getElementById('sm_title').textContent = p.name;
+    document.getElementById('sm_price').textContent = 'Rs ' + p.price;
+    document.getElementById('sm_status').textContent = '';
+    renderStockModal(p);
+    document.getElementById('stockModal').classList.add('open');
+  }
+
+  function closeStock(){
+    document.getElementById('stockModal').classList.remove('open');
+  }
+
+  function renderStockModal(p){
+    const thumb = productThumb(p);
+    document.getElementById('sm_image').innerHTML = thumb
+      ? '<img src="' + thumb + '" alt="">'
+      : '<span class="noimg" style="color:#aaa;font-size:.8rem;">No photo</span>';
+
+    document.getElementById('sm_colors').innerHTML = (p.variants || []).map(function(v){
+      return '<button class="color-chip' + (v.color === stockColor ? ' active' : '') + '" data-color="' + encodeURIComponent(v.color) + '" onclick="pickColor(decodeURIComponent(this.dataset.color))">' + v.color + '</button>';
+    }).join('');
+
+    const variant = (p.variants || []).find(function(v){ return v.color === stockColor; });
+    const sizes = allSizesFor(p, stockColor);
+    if(!sizes.length){
+      document.getElementById('sm_sizes').innerHTML = '<p class="sm-empty">No sizes for this colour.</p>';
+      return;
+    }
+    const avail = variant && variant.sizes ? variant.sizes.map(Number) : [];
+    const colorAttr = encodeURIComponent(stockColor);
+    document.getElementById('sm_sizes').innerHTML = sizes.map(function(s){
+      const qty = sizeStock(p, stockColor, s);
+      const off = qty === 0 || avail.indexOf(Number(s)) === -1;
+      const qLabel = typeof qty === 'number' ? qty + ' left' : 'in stock';
+      return '<button class="size-chip' + (off ? ' off' : '') + '" onclick="toggleSize(' + p.id + ', decodeURIComponent(\'' + colorAttr + '\'), ' + s + ')">' +
+        s + '<span class="q">' + (off ? 'out' : qLabel) + '</span>' +
+        '<small>' + (off ? 'Tap: in stock' : 'Tap: out') + '</small></button>';
+    }).join('');
+  }
+
+  function pickColor(color){
+    stockColor = color;
+    const p = (window.products || []).find(function(x){ return x.id === currentStockId; });
+    if(p) renderStockModal(p);
+  }
+
+  function toggleSize(id, color, size){
+    const p = (window.products || []).find(function(x){ return x.id === Number(id); });
+    if(!p) return;
+    const qty = sizeStock(p, color, size);
+    const variant = (p.variants || []).find(function(v){ return v.color === color; });
+    const isAvailable = variant && variant.sizes && variant.sizes.map(Number).indexOf(Number(size)) !== -1 && qty !== 0;
+    const goingOut = isAvailable;
+    applySizeChange(p, color, size, goingOut);
+    render();
+    renderStockModal(p);
+    renderStock();
+    document.getElementById('sm_status').innerHTML = goingOut
+      ? '<span style="color:#B3261E;">Marked out of stock — saving…</span>'
+      : '<span style="color:#1B5E43;">Marked back in stock — saving…</span>';
+    persistStock(p);
+  }
+
+  function applySizeChange(p, color, size, out){
+    p.stockQty = p.stockQty || {};
+    const variant = (p.variants || []).find(function(v){ return v.color === color; });
+    if(out){
+      p.stockQty[color + '|' + size] = 0;
+      if(variant) variant.sizes = (variant.sizes || []).filter(function(s){ return Number(s) !== Number(size); });
+    }else{
+      delete p.stockQty[color + '|' + size];
+      if(variant){
+        if(!variant.sizes) variant.sizes = [];
+        if(variant.sizes.map(Number).indexOf(Number(size)) === -1) variant.sizes.push(size);
+        variant.sizes.sort(function(a, b){ return a - b; });
+      }
+    }
+    const anySizes = (p.variants || []).some(function(v){ return v.sizes && v.sizes.length; });
+    p.inStock = anySizes;
+  }
+
+  function persistStock(p){
+    if(!hasSales()){ return; }
+    window.SupabaseStore.saveProduct(p.id, {
+      price: p.price,
+      oldPrice: p.oldPrice,
+      badge: p.badge,
+      deliveryCharge: p.deliveryCharge,
+      inStock: p.inStock !== false,
+      variants: p.variants,
+      stockQty: p.stockQty || {}
+    }).then(function(){
+      document.getElementById('sm_status').innerHTML = '<span style="color:#1B5E43;">Saved live.</span>';
+    }).catch(function(err){
+      document.getElementById('sm_status').innerHTML = '<span style="color:#B3261E;">Save failed: ' + (err && err.message ? err.message : err) + '</span>';
+    });
+  }
+
+  document.getElementById('stockModal').addEventListener('click', function(e){
+    if(e.target === this) closeStock();
+  });
 
   window.addEventListener('beforeunload', e => {
     if(dirty){ e.preventDefault(); e.returnValue = ''; }
