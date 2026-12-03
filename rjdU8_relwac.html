@@ -33,6 +33,31 @@
   input[type=checkbox]{ width:16px; height:16px; }
   .cat-tag{ font-size:.65rem; background:#eee; padding:2px 6px; border-radius:4px; text-transform:capitalize; }
   code{ background:#eee; padding:2px 5px; border-radius:4px; font-size:.75rem; }
+  .alerts{ background:#fff; border:1px solid #e3e6e2; border-radius:10px; padding:14px 16px; margin-bottom:18px; }
+  .alerts h2{ font-size:.95rem; margin-bottom:4px; }
+  .alerts .hint{ font-size:.78rem; color:#666; margin-bottom:10px; }
+  .alert-card{ border:1px solid #eee; border-left:4px solid #B3261E; border-radius:8px; padding:10px 12px; margin-bottom:8px; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .alert-card .meta{ font-size:.82rem; }
+  .alert-card .meta b{ font-size:.88rem; }
+  .alert-card .actions{ display:flex; gap:8px; }
+  .alert-card button{ padding:8px 12px; font-size:.8rem; }
+  .alert-empty{ font-size:.82rem; color:#1B5E43; }
+  .modal-back{ position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-start; justify-content:center; z-index:99998; padding:20px; overflow:auto; }
+  .modal-back.open{ display:flex; }
+  .modal{ background:#fff; border-radius:12px; max-width:760px; width:100%; padding:22px; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+  .modal h2{ font-size:1.15rem; margin-bottom:4px; }
+  .modal .sub{ margin-bottom:14px; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid2 label{ font-size:.75rem; font-weight:600; color:#555; }
+  .grid2 input, .grid2 select, .grid2 textarea{ margin-top:4px; }
+  .drop{ border:2px dashed #b9c4bd; border-radius:10px; padding:18px; text-align:center; color:#557; font-size:.85rem; cursor:pointer; margin:12px 0; background:#fbfcfb; }
+  .drop.hover{ border-color:#1B5E43; background:#eef6f1; }
+  .thumbs{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .thumb{ position:relative; width:84px; height:84px; border-radius:8px; overflow:hidden; border:1px solid #ddd; }
+  .thumb img{ width:100%; height:100%; object-fit:cover; }
+  .thumb span{ position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,.55); color:#fff; font-size:.6rem; padding:2px 3px; text-align:center; }
+  .modal .actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+  @media (max-width:640px){ .grid2{ grid-template-columns:1fr; } }
 </style>
   <meta name="p:domain_verify" content="91c137f4a89057e716103e1a3fd86f19"/>
 </head>
@@ -48,7 +73,7 @@
 </div>
 
 <script>
-  const ADMIN_HASH = 'ab47ff689087777fbe207edcba5eb1b1747e66ea4efebce8cd1aa6a7ecf0c332';
+  const ADMIN_HASH = '650f704561251c10e5adabd51a98308ed739178b9aa486d73672bee20ce50a90';
   function sha256(str){
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(buf => {
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
@@ -60,6 +85,7 @@
     if(hash === ADMIN_HASH){
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appRoot').style.display = 'block';
+      if(typeof syncFromLive === 'function') syncFromLive();
     }else{
       document.getElementById('pwErr').textContent = 'Wrong password. Access denied.';
     }
@@ -71,10 +97,23 @@
 <div id="appRoot" style="display:none;">
 
 <h1>M Ashraf Shoes — Inventory &amp; Price Manager</h1>
-<p class="sub">Edit prices, sale offers, stock and delivery. Then download the updated <code>products.js</code> and replace it in your GitHub repo to go live.</p>
+<p class="sub">New orders appear below automatically. Confirm an order to remove that size from stock, or dismiss it to keep the size available. Changes can be saved live to the website without replacing <code>products.js</code>.</p>
+
+<section class="alerts">
+  <h2>Recent orders</h2>
+  <p class="hint">Set an order to Delivered to subtract the sold quantity from stock automatically.</p>
+  <div id="ordersList">Loading orders…</div>
+</section>
+
+<section class="alerts">
+  <h2>Order notifications</h2>
+  <p class="hint">When a customer orders a size, confirm it to mark that size out of stock, or dismiss it if you still have it.</p>
+  <div id="alertsList">Loading order notifications…</div>
+</section>
 
 <div class="toolbar">
   <input type="text" id="search" class="search" placeholder="Search by product name..." oninput="render()">
+  <button class="btn-primary" onclick="openAdd()">+ Add product</button>
   <button class="btn-outline" onclick="toggleBadges()">Toggle Sale Badges</button>
   <button class="btn-outline" onclick="setAllFreeDelivery()">All Free Delivery</button>
   <button class="btn-outline" onclick="applyDiscount()">Apply Discount %</button>
@@ -94,11 +133,49 @@
 </table>
 </div>
 
+<div class="modal-back" id="addModal">
+  <div class="modal">
+    <h2>Add product</h2>
+    <p class="sub">Fill the details, upload photos, and create the product. Photos are compressed automatically and the product goes live immediately.</p>
+    <div class="grid2">
+      <div><label>Product name</label><input type="text" id="np_name" placeholder="e.g. Eid Embroidered Khussa"></div>
+      <div><label>Category</label>
+        <select id="np_category">
+          <option value="women">Women</option><option value="men">Men</option>
+          <option value="kids">Kids</option><option value="bridal">Bridal</option>
+        </select>
+      </div>
+      <div><label>Price (Rs)</label><input type="number" id="np_price" min="0" step="1"></div>
+      <div><label>Old price (optional)</label><input type="number" id="np_old" min="0" step="1"></div>
+      <div><label>Badge</label>
+        <select id="np_badge"><option value="">None</option><option value="Sale">Sale</option><option value="New">New</option></select>
+      </div>
+      <div><label>Delivery charge (Rs)</label><input type="number" id="np_delivery" min="0" step="50" value="250"></div>
+      <div><label>Color</label><input type="text" id="np_color" placeholder="e.g. Black"></div>
+      <div><label>Sizes (comma separated)</label><input type="text" id="np_sizes" placeholder="e.g. 6,7,8,9"></div>
+      <div><label>Quantities (size:qty)</label><input type="text" id="np_qty" placeholder="e.g. 6:2,7:1,8:3"></div>
+      <div><label>Material</label><input type="text" id="np_material" placeholder="optional"></div>
+    </div>
+    <label style="display:block;font-size:.75rem;font-weight:600;color:#555;margin-top:10px;">Description</label>
+    <textarea id="np_desc" rows="3" style="width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:.85rem;"></textarea>
+    <label style="display:block;font-size:.75rem;font-weight:600;color:#555;margin-top:10px;">Photos</label>
+    <div class="drop" id="np_drop">Click or drag images here — compressed automatically</div>
+    <input type="file" id="np_files" accept="image/*" multiple style="display:none;">
+    <div class="thumbs" id="np_thumbs"></div>
+    <div class="actions">
+      <button class="btn-outline" onclick="closeAdd()">Cancel</button>
+      <button class="btn-primary" id="np_save" onclick="createProduct()">Create product</button>
+    </div>
+  </div>
+</div>
+
 <div class="savebar">
-  <button class="btn-primary" onclick="exportProducts()">Download Updated products.js</button>
+  <button class="btn-primary" onclick="saveLive()">Save changes</button>
   <span id="status"></span>
 </div>
 
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
 <script src="products.js"></script>
 <script>
   let dirty = false;
@@ -115,7 +192,7 @@
     rows.innerHTML = products.map(p => {
       const inStock = p.inStock !== false;
       const sizesHtml = p.variants.map(v =>
-        '<div style="margin-bottom:3px;"><strong>' + v.color + '</strong>: <input type="text" class="sizes" data-color="' + v.color + '" value="' + v.sizes.join(',') + '" placeholder="e.g. 6,7,8" style="min-width:110px;"></div>'
+        '<div style="margin-bottom:4px;"><strong>' + v.color + '</strong>: <input type="text" class="sizes" data-color="' + v.color + '" value="' + v.sizes.join(',') + '" placeholder="sizes e.g. 6,7,8" style="min-width:110px;"><input type="text" class="qty" data-color="' + v.color + '" value="' + qtyText(p, v.color) + '" placeholder="qty 6:1,7:2" style="min-width:100px;margin-top:2px;"></div>'
       ).join('');
       if(q && !p.name.toLowerCase().includes(q)) return '';
       return '<tr data-id="' + p.id + '">' +
@@ -184,6 +261,17 @@
         const v = p.variants.find(x => x.color === inp.dataset.color);
         if(v) v.sizes = inp.value.split(',').map(x => parseFloat(x.trim())).filter(x => !isNaN(x));
       });
+      p.stockQty = {};
+      tr.querySelectorAll('.qty').forEach(inp => {
+        const color = inp.dataset.color;
+        inp.value.split(',').forEach(pair => {
+          const bits = pair.split(':');
+          if(bits.length !== 2) return;
+          const size = parseFloat(bits[0].trim());
+          const n = parseInt(bits[1].trim(), 10);
+          if(!isNaN(size) && !isNaN(n)) p.stockQty[color + '|' + size] = n;
+        });
+      });
     });
     dirty = false;
   }
@@ -248,11 +336,298 @@
     document.getElementById('status').innerHTML = '<span class="ok">products.js downloaded. Replace the file in GitHub to go live.</span>';
   }
 
+  /* ---------------- ADD PRODUCT ---------------- */
+
+  const STORAGE_BUCKET = 'product-images';
+  let newImages = [];   // [{file, name, dataUrl}]
+
+  function openAdd(){ document.getElementById('addModal').classList.add('open'); }
+  function closeAdd(){
+    document.getElementById('addModal').classList.remove('open');
+    newImages = []; renderThumbs();
+  }
+
+  function slug(s){
+    return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function renderThumbs(){
+    const wrap = document.getElementById('np_thumbs');
+    wrap.innerHTML = newImages.map(function(img, i){
+      return '<div class="thumb"><img src="' + img.dataUrl + '"><span>' + img.name + '</span></div>';
+    }).join('');
+  }
+
+  function compressImage(file, maxDim, quality){
+    return new Promise(function(resolve, reject){
+      const reader = new FileReader();
+      reader.onload = function(){
+        const img = new Image();
+        img.onload = function(){
+          let w = img.width, h = img.height;
+          if(w > maxDim || h > maxDim){
+            const r = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * r); h = Math.round(h * r);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob(function(blob){
+            const fr = new FileReader();
+            fr.onload = function(){ resolve({ blob: blob, dataUrl: fr.result }); };
+            fr.onerror = reject;
+            fr.readAsDataURL(blob);
+          }, 'image/jpeg', quality);
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function addFiles(fileList){
+    const files = Array.prototype.slice.call(fileList || []);
+    for(const f of files){
+      if(!f.type || f.type.indexOf('image/') !== 0) continue;
+      const out = await compressImage(f, 1200, 0.82);
+      const name = slug(f.name.replace(/\.[^.]+$/, '')) + '-' + Date.now() + '-' + newImages.length + '.jpeg';
+      newImages.push({ file: new File([out.blob], name, { type: 'image/jpeg' }), name: name, dataUrl: out.dataUrl });
+      renderThumbs();
+    }
+  }
+
+  async function uploadImages(){
+    const c = await window.SupabaseStore.getClient();
+    if(!c) throw new Error('Supabase not configured');
+    const urls = [];
+    for(const img of newImages){
+      const path = img.name;
+      const up = await c.storage.from(STORAGE_BUCKET).upload(path, img.file, { upsert: true, contentType: 'image/jpeg' });
+      if(up.error) throw up.error;
+      const pub = c.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+      urls.push(pub.data.publicUrl);
+    }
+    return urls;
+  }
+
+  async function createProduct(){
+    if(!hasSales()){ alert('Supabase is not configured.'); return; }
+    const name = document.getElementById('np_name').value.trim();
+    const price = parseFloat(document.getElementById('np_price').value);
+    const color = document.getElementById('np_color').value.trim();
+    const sizesRaw = document.getElementById('np_sizes').value;
+    if(!name || !price || !color || !sizesRaw){ alert('Name, price, color and sizes are required.'); return; }
+
+    const btn = document.getElementById('np_save');
+    btn.disabled = true; btn.textContent = 'Uploading photos…';
+    try{
+      const urls = await uploadImages();
+      if(!urls.length){ alert('Please add at least one photo.'); btn.disabled = false; btn.textContent = 'Create product'; return; }
+
+      const sizes = sizesRaw.split(',').map(function(x){ return parseFloat(x.trim()); }).filter(function(x){ return !isNaN(x); });
+      const stockQty = {};
+      document.getElementById('np_qty').value.split(',').forEach(function(pair){
+        const b = pair.split(':');
+        if(b.length === 2){
+          const s = parseFloat(b[0].trim()); const n = parseInt(b[1].trim(), 10);
+          if(!isNaN(s) && !isNaN(n)) stockQty[color + '|' + s] = n;
+        }
+      });
+
+      const id = (window.products || []).reduce(function(m, p){ return Math.max(m, p.id); }, 0) + 1;
+      const pageUrl = 'product-view';
+      const fields = {
+        id: id,
+        name: name,
+        brand: 'M Ashraf Shoes',
+        category: document.getElementById('np_category').value,
+        price: price,
+        oldPrice: parseFloat(document.getElementById('np_old').value) || null,
+        badge: document.getElementById('np_badge').value || null,
+        deliveryCharge: parseFloat(document.getElementById('np_delivery').value) || 0,
+        material: document.getElementById('np_material').value || '',
+        pageUrl: pageUrl,
+        description: document.getElementById('np_desc').value || '',
+        whatsappNumber: '923165856079',
+        variants: [{ color: color, images: urls, sizes: sizes }],
+        stockQty: stockQty
+      };
+
+      btn.textContent = 'Creating…';
+      await window.SupabaseStore.upsertProduct(fields);
+
+      window.products.push(Object.assign({ inStock: true, stockQty: stockQty }, fields));
+      closeAdd(); render();
+      document.getElementById('status').innerHTML = '<span class="ok">Product added and live. New product page: /' + pageUrl + '</span>';
+    }catch(err){
+      document.getElementById('status').innerHTML = '<span class="err">Add failed: ' + (err && err.message ? err.message : err) + '</span>';
+      alert('Add failed: ' + (err && err.message ? err.message : err));
+    }finally{
+      btn.disabled = false; btn.textContent = 'Create product';
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    if(e.target && e.target.id === 'np_drop'){ document.getElementById('np_files').click(); }
+  });
+  document.addEventListener('change', function(e){
+    if(e.target && e.target.id === 'np_files'){ addFiles(e.target.files); e.target.value=''; }
+  });
+  document.addEventListener('dragover', function(e){
+    const d = document.getElementById('np_drop');
+    if(d && (e.target === d || d.contains(e.target))){ e.preventDefault(); d.classList.add('hover'); }
+  });
+  document.addEventListener('dragleave', function(e){
+    const d = document.getElementById('np_drop');
+    if(d) d.classList.remove('hover');
+  });
+  document.addEventListener('drop', function(e){
+    const d = document.getElementById('np_drop');
+    if(d && (e.target === d || d.contains(e.target))){ e.preventDefault(); d.classList.remove('hover'); addFiles(e.dataTransfer.files); }
+  });
+
+  /* ---------------- STOCK AUTOMATION ---------------- */
+
+  function hasSales(){
+    return !!(window.SupabaseStore && window.SupabaseStore.isConfigured());
+  }
+
+  function qtyText(p, color){
+    const q = p.stockQty || {};
+    return Object.keys(q).filter(function(k){ return k.indexOf(color + '|') === 0; })
+      .map(function(k){ return k.split('|')[1] + ':' + q[k]; }).join(',');
+  }
+
+  function refreshOrders(){
+    const wrap = document.getElementById('ordersList');
+    if(!wrap) return;
+    if(!hasSales()){ wrap.innerHTML = '<p class="alert-empty">Supabase not configured.</p>'; return; }
+    window.SupabaseStore.listOrders().then(function(list){
+      if(!list || !list.length){ wrap.innerHTML = '<p class="alert-empty">No orders yet.</p>'; return; }
+      wrap.innerHTML = list.map(function(o){
+        const opts = ['Processing','Shipped','Delivered','Cancelled'].map(function(s){
+          return '<option value="' + s + '"' + (o.status === s ? ' selected' : '') + '>' + s + '</option>';
+        }).join('');
+        return '<div class="alert-card" style="border-left-color:#1B5E43;">' +
+          '<div class="meta"><b>' + o.order_id + '</b> — ' + (o.name || '') +
+            '<br><span style="color:#666;font-size:.76rem;">' + (o.items || '') + '</span></div>' +
+          '<div class="actions"><select onchange="changeOrderStatus(\'' + o.order_id + '\', this.value)" style="padding:8px;border-radius:6px;border:1px solid #ccc;">' + opts + '</select></div></div>';
+      }).join('');
+    }).catch(function(){ wrap.innerHTML = '<p class="alert-empty" style="color:#B3261E;">Could not load orders.</p>'; });
+  }
+
+  function changeOrderStatus(orderId, status){
+    window.SupabaseStore.setOrderStatus(orderId, status).then(function(){
+      document.getElementById('status').innerHTML = '<span class="ok">Order ' + orderId + ' marked ' + status + '.</span>';
+      refreshOrders(); refreshAlerts(); syncFromLive();
+    }).catch(function(err){
+      document.getElementById('status').innerHTML = '<span class="err">Update failed: ' + (err && err.message) + '</span>';
+    });
+  }
+
+  function syncFromLive(){
+    if(!hasSales()) return;
+    window.SupabaseStore.loadProducts().then(function(dbProducts){
+      if(!dbProducts || !dbProducts.length) return;
+      window.products = window.SupabaseStore.mergeProducts(window.products, dbProducts);
+      render();
+    }).catch(function(){});
+  }
+
+  function refreshAlerts(){
+    const wrap = document.getElementById('alertsList');
+    if(!wrap) return;
+    if(!hasSales()){
+      wrap.innerHTML = '<p class="alert-empty">Live orders need Supabase configured in supabase-config.js.</p>';
+      return;
+    }
+    window.SupabaseStore.listStockAlerts().then(function(list){
+      if(!list || !list.length){
+        wrap.innerHTML = '<p class="alert-empty">No pending order notifications. You are all caught up.</p>';
+        return;
+      }
+      wrap.innerHTML = list.map(function(a){
+        const size = a.size == null ? 'size n/a' : 'size ' + a.size;
+        return '<div class="alert-card">' +
+          '<div class="meta"><b>' + (a.product_name || ('Product ' + a.product_id)) + '</b> — ' +
+            (a.color || '') + ', ' + size + ' × ' + (a.qty || 1) +
+            '<br><span style="color:#888;font-size:.75rem;">Order ' + a.order_id + '</span></div>' +
+          '<div class="actions">' +
+            '<button class="btn-danger" onclick="confirmAlert(' + a.id + ')">Confirm — out of stock</button>' +
+            '<button class="btn-outline" onclick="dismissAlert(' + a.id + ')">Dismiss — still in stock</button>' +
+          '</div></div>';
+      }).join('');
+    }).catch(function(err){
+      wrap.innerHTML = '<p class="alert-empty" style="color:#B3261E;">Could not load notifications: ' +
+        (err && err.message ? err.message : 'unknown error') + '. Have you run the stock-automation SQL?</p>';
+    });
+  }
+
+  function applyVariants(productId, variants, inStock){
+    const p = products.find(x => x.id === Number(productId));
+    if(!p) return;
+    if(Array.isArray(variants)) p.variants = variants;
+    if(typeof inStock === 'boolean') p.inStock = inStock;
+  }
+
+  function confirmAlert(id){
+    window.SupabaseStore.resolveStockAlert(id, 'confirm').then(function(res){
+      if(res && res.ok){
+        const anySizes = (res.variants || []).some(v => v.sizes && v.sizes.length);
+        applyVariants(res.product_id, res.variants, anySizes);
+        document.getElementById('status').innerHTML = '<span class="ok">Size marked out of stock and saved live.</span>';
+      }
+      render(); refreshAlerts();
+    }).catch(function(err){
+      document.getElementById('status').innerHTML = '<span class="err">Confirm failed: ' + (err && err.message) + '</span>';
+    });
+  }
+
+  function dismissAlert(id){
+    window.SupabaseStore.resolveStockAlert(id, 'dismiss').then(function(){
+      document.getElementById('status').innerHTML = '<span class="ok">Order dismissed — size kept in stock.</span>';
+      refreshAlerts();
+    }).catch(function(err){
+      document.getElementById('status').innerHTML = '<span class="err">Dismiss failed: ' + (err && err.message) + '</span>';
+    });
+  }
+
+  function saveLive(){
+    if(!hasSales()){
+      document.getElementById('status').innerHTML = '<span class="err">Supabase is not configured — use the download backup instead.</span>';
+      return;
+    }
+    collectChanges();
+    const jobs = products.map(function(p){
+      const anySizes = p.variants.some(v => v.sizes && v.sizes.length);
+      return window.SupabaseStore.saveProduct(p.id, {
+        price: p.price,
+        oldPrice: p.oldPrice,
+        badge: p.badge,
+        deliveryCharge: p.deliveryCharge,
+        inStock: p.inStock === false ? false : anySizes,
+        variants: p.variants,
+        stockQty: p.stockQty || {}
+      });
+    });
+    document.getElementById('status').innerHTML = '<span class="ok">Saving live…</span>';
+    Promise.all(jobs).then(function(){
+      document.getElementById('status').innerHTML = '<span class="ok">Saved live — the website is updated.</span>';
+    }).catch(function(err){
+      document.getElementById('status').innerHTML = '<span class="err">Save failed: ' + (err && err.message) + '</span>';
+    });
+  }
+
   window.addEventListener('beforeunload', e => {
     if(dirty){ e.preventDefault(); e.returnValue = ''; }
   });
 
   render();
+  refreshAlerts();
+  refreshOrders();
+  setInterval(function(){ refreshAlerts(); refreshOrders(); }, 20000);
 </script>
 </div>
 </body>

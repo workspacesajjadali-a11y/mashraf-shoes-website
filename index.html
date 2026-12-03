@@ -849,20 +849,20 @@
 
       return `
       <div class="card">
-        <a class="photo" href="${p.pageUrl}?color=${encodeURIComponent(variant.color)}">
+        <a class="photo" href="${p.pageUrl}?color=${encodeURIComponent(variant.color)}&id=${p.id}">
           ${p.badge ? `<span class="badge ${badgeClass}">${p.badge}</span>` : ''}
           <img src="${variant.images[0]}" alt="${p.name} — ${variant.color}" loading="lazy" onerror="this.style.display='none'">
         </a>
         <button class="wishlist ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist(${p.id})">${isWished ? '♥' : '♡'}</button>
         <div class="body">
-          <a href="${p.pageUrl}?color=${encodeURIComponent(variant.color)}" style="text-decoration:none; color:inherit;">
+          <a href="${p.pageUrl}?color=${encodeURIComponent(variant.color)}&id=${p.id}" style="text-decoration:none; color:inherit;">
             <div class="brand">${p.brand}</div>
             <div class="name">${p.name} — ${variant.color}</div>
           </a>
           ${(p.rating && p.ratingCount) ? `<div class="rating"><span class="stars">${starString(p.rating)}</span> ${p.rating} (${p.ratingCount})</div>` : ''}
           <div class="swatch-row">${swatches}</div>
           <div class="price">Rs. ${p.price.toLocaleString()}${p.oldPrice ? `<span class="old">Rs. ${p.oldPrice.toLocaleString()}</span>` : ''}</div>
-          ${p.inStock === false
+          ${(p.inStock === false || !variant.sizes || !variant.sizes.length)
             ? `<button class="order" disabled style="opacity:.5;cursor:not-allowed;">Out of Stock</button>`
             : `<button class="order" onclick="addToCart(${p.id}, '${p.name.replace(/'/g,"\\'")}', '${variant.color}', ${variant.sizes[0]}, ${p.price}, '${variant.images[0]}', ${p.deliveryCharge}); this.textContent='Added ✓'; setTimeout(()=>this.textContent='Add to Cart',1200);">
             Add to Cart

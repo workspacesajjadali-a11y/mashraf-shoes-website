@@ -87,6 +87,19 @@ follow `GOOGLE-LOGIN-SETUP.md` (about 10 minutes).
 - Customer carts are saved per email in `user_carts` (any device).
 - Order history is looked up by the email entered at checkout.
 
+## Stock automation (order notifications)
+
+Run `supabase-stock-automation.sql` once in the SQL Editor. After that:
+
+- Every order creates a **stock alert** for each size ordered.
+- Open the hidden admin page (`rjdU8_relwac.html`) and unlock it. Pending
+  orders appear under **Order notifications** and refresh every 20 seconds.
+- **Confirm — out of stock** removes that size from the live catalog (and marks
+  the product out of stock if no sizes remain).
+- **Dismiss — still in stock** keeps the size available.
+- **Save live to website** writes price/stock changes straight to Supabase, so
+  you no longer need to replace `products.js` for stock updates.
+
 ## Managing orders
 
 Orders never come to your website — you read them in the Supabase dashboard

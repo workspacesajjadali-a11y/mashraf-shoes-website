@@ -205,7 +205,9 @@
       seoTitle: row.seo_title,
       seoDescription: row.seo_description,
       seoKeywords: row.seo_keywords || [],
-      variants: cleanVariants
+      variants: cleanVariants,
+      inStock: row.in_stock === false ? false : true,
+      stockQty: row.stock_qty || {}
     };
   }
 
@@ -226,6 +228,65 @@
       p_delivery_charge: order.deliveryCharge,
       p_total: order.total,
       p_payment_method: order.paymentMethod || 'COD'
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  /* ---------------- STOCK ALERTS (admin page) ---------------- */
+
+  async function listStockAlerts() {
+    const c = await getClient();
+    if (!c) return [];
+    const { data, error } = await c.rpc('list_stock_alerts');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function resolveStockAlert(alertId, action) {
+    const c = await getClient();
+    if (!c) return null;
+    const { data, error } = await c.rpc('resolve_stock_alert', {
+      p_alert_id: alertId,
+      p_action: action
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function saveProduct(id, fields) {
+    const c = await getClient();
+    if (!c) return null;
+    const { data, error } = await c.rpc('save_product', {
+      p_id: id,
+      p_fields: fields || {}
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function upsertProduct(fields) {
+    const c = await getClient();
+    if (!c) return null;
+    const { data, error } = await c.rpc('upsert_product', { p_fields: fields || {} });
+    if (error) throw error;
+    return data;
+  }
+
+  async function listOrders() {
+    const c = await getClient();
+    if (!c) return [];
+    const { data, error } = await c.rpc('list_orders');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async function setOrderStatus(orderId, status) {
+    const c = await getClient();
+    if (!c) return null;
+    const { data, error } = await c.rpc('set_order_status', {
+      p_order_id: orderId,
+      p_status: status
     });
     if (error) throw error;
     return data;
@@ -253,6 +314,12 @@
     loadProducts: loadProducts,
     mergeProducts: mergeProducts,
     saveOrder: saveOrder,
+    listStockAlerts: listStockAlerts,
+    resolveStockAlert: resolveStockAlert,
+    saveProduct: saveProduct,
+    upsertProduct: upsertProduct,
+    listOrders: listOrders,
+    setOrderStatus: setOrderStatus,
     saveInquiry: saveInquiry,
     getSession: getSession,
     getUser: getUser,

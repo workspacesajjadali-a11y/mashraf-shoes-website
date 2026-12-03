@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex, follow">
+<title>Product — M Ashraf Shoes</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<style>
+  :root{ --bg:#FBFAF7; --paper:#FFF; --ink:#1A1A18; --green:#1B5E43; --line:rgba(26,26,24,.12); --serif:Georgia,'Times New Roman',serif; --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.6; }
+  header{ padding:16px 5vw; border-bottom:1px solid var(--line); }
+  header a{ font-family:var(--serif); font-weight:700; text-decoration:none; color:var(--ink); font-size:17px; }
+  header a em{ font-style:normal; color:var(--green); }
+  .wrap{ max-width:1000px; margin:0 auto; padding:24px 5vw 48px; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; }
+  .photo{ background:var(--paper); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .photo img{ width:100%; display:block; aspect-ratio:1/1; object-fit:cover; }
+  .thumbs{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .thumbs img{ width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid var(--line); cursor:pointer; }
+  h1{ font-family:var(--serif); font-size:1.7rem; margin-bottom:6px; }
+  .brand{ font-size:.85rem; color:rgba(26,26,24,.6); margin-bottom:14px; }
+  .price{ font-size:1.5rem; margin:10px 0; }
+  .price .old{ font-size:1rem; color:#999; text-decoration:line-through; margin-left:8px; }
+  .stock{ display:inline-block; font-size:.8rem; color:var(--green); border:1px solid var(--green); border-radius:999px; padding:4px 14px; }
+  .stock.off{ color:#B3261E; border-color:#B3261E; }
+  .section{ margin:18px 0; }
+  .label{ font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:rgba(26,26,24,.6); display:block; margin-bottom:8px; }
+  .swatches{ display:flex; gap:10px; flex-wrap:wrap; }
+  .swatch{ width:34px; height:34px; border-radius:50%; border:2px solid transparent; cursor:pointer; box-shadow:0 0 0 1px rgba(26,26,24,.25); }
+  .swatch.active{ border-color:var(--ink); }
+  .sizes{ display:flex; gap:8px; flex-wrap:wrap; }
+  .sizes button{ width:46px; height:44px; border:1.5px solid var(--ink); background:transparent; border-radius:10px; cursor:pointer; font-size:.9rem; }
+  .sizes button.active{ background:var(--ink); color:#fff; }
+  .cta{ display:flex; flex-direction:column; gap:10px; margin-top:20px; }
+  .cta button, .cta a{ padding:14px; border:none; border-radius:999px; font-size:.88rem; text-transform:uppercase; letter-spacing:.03em; cursor:pointer; text-align:center; text-decoration:none; }
+  .primary{ background:var(--green); color:#fff; }
+  .secondary{ background:transparent; border:1.5px solid var(--ink) !important; color:var(--ink); }
+  .desc{ margin-top:24px; }
+  .desc h2{ font-family:var(--serif); font-size:1.1rem; margin-bottom:6px; }
+  .desc p{ color:rgba(26,26,24,.82); font-size:.95rem; }
+  .empty{ text-align:center; padding:60px 0; color:rgba(26,26,24,.6); }
+  @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header><a href="index">M Ashraf <em>Shoes</em></a></header>
+<main class="wrap" id="wrap"><div class="empty">Loading product…</div></main>
+
+<script src="supabase-config.js"></script>
+<script src="supabase.js"></script>
+<script src="cart.js"></script>
+<script src="products.js"></script>
+<script>
+(function(){
+  var wrap = document.getElementById('wrap');
+  var params = new URLSearchParams(window.location.search);
+  var wantedId = parseInt(params.get('id'), 10);
+
+  function swatchColor(name){
+    var map = {Black:'#1A1A18',White:'#F0F0EC',Brown:'#6B4328','Dark Brown':'#3B2417',Tan:'#B08968',Beige:'#D9C29E',Red:'#B3261E',Maroon:'#7A1F2B',Mustard:'#C6A15B',Pink:'#E8B4BC','Baby Pink':'#F5C9D6',Grey:'#9B9B93',Green:'#1B5E43',Blue:'#3E5F8A',Golden:'#C6A15B'};
+    return map[name] || '#ccc';
+  }
+
+  function show(product){
+    if(!product){ wrap.innerHTML = '<div class="empty">Product not found. <a href="index">Back to shop</a></div>'; return; }
+    var vi = 0;
+    var colorParam = params.get('color');
+    if(colorParam){ var found = product.variants.findIndex(function(v){ return v.color === colorParam; }); if(found > -1) vi = found; }
+    var selectedSize = null;
+    var ii = 0;
+
+    function render(){
+      var v = product.variants[vi];
+      var sizes = v.sizes || [];
+      if(selectedSize === null || sizes.indexOf(selectedSize) < 0) selectedSize = sizes[0];
+      var out = !sizes.length || product.inStock === false;
+      var thumbs = v.images.map(function(src, i){
+        return '<img src="' + src + '" onclick="void 0" data-i="' + i + '" class="thumbimg">';
+      }).join('');
+      var sw = product.variants.map(function(x, i){
+        return '<button class="swatch ' + (i===vi?'active':'') + '" style="background:' + swatchColor(x.color) + '" title="' + x.color + '" data-i="' + i + '"></button>';
+      }).join('');
+      var sz = sizes.map(function(s){
+        return '<button class="' + (s===selectedSize?'active':'') + '" data-size="' + s + '">' + s + '</button>';
+      }).join('');
+      wrap.innerHTML =
+        '<div class="grid">' +
+          '<div><div class="photo"><img id="mainImg" src="' + v.images[ii] + '" alt="' + product.name + '"></div>' +
+            '<div class="thumbs">' + thumbs + '</div></div>' +
+          '<div>' +
+            '<h1>' + product.name + '</h1>' +
+            '<div class="brand">' + (product.brand || 'M Ashraf Shoes') + '</div>' +
+            '<span class="stock ' + (out?'off':'') + '">' + (out ? 'Out of Stock' : 'In Stock') + '</span>' +
+            '<div class="price">Rs. ' + Number(product.price).toLocaleString() + (product.oldPrice ? '<span class="old">Rs. ' + Number(product.oldPrice).toLocaleString() + '</span>' : '') + '</div>' +
+            '<div class="section"><span class="label">Color — ' + v.color + '</span><div class="swatches">' + sw + '</div></div>' +
+            '<div class="section"><span class="label">Select size</span><div class="sizes">' + (sz || '<span style="font-size:.85rem;color:#B3261E;">Sold out</span>') + '</div></div>' +
+            '<div class="cta">' +
+              '<button class="primary" id="addBtn"' + (out?' disabled style="opacity:.5;cursor:not-allowed;"':'') + '>Add to Cart</button>' +
+              '<button class="secondary" id="buyBtn"' + (out?' disabled style="opacity:.5;cursor:not-allowed;"':'') + '>Buy Now</button>' +
+            '</div>' +
+            (product.description ? '<div class="desc"><h2>Details</h2><p>' + product.description + '</p></div>' : '') +
+          '</div>' +
+        '</div>';
+
+      wrap.querySelectorAll('.swatch').forEach(function(b){ b.onclick = function(){ vi = +b.dataset.i; ii = 0; render(); }; });
+      wrap.querySelectorAll('.sizes button').forEach(function(b){ b.onclick = function(){ selectedSize = parseFloat(b.dataset.size); render(); }; });
+      wrap.querySelectorAll('.thumbimg').forEach(function(t){ t.onclick = function(){ ii = +t.dataset.i; document.getElementById('mainImg').src = product.variants[vi].images[ii]; }; });
+
+      function add(){
+        var variant = product.variants[vi];
+        if(!variant.sizes.length || product.inStock === false) return;
+        addToCart(product.id, product.name, variant.color, selectedSize, product.price, variant.images[0], product.deliveryCharge);
+      }
+      var addBtn = document.getElementById('addBtn');
+      var buyBtn = document.getElementById('buyBtn');
+      if(addBtn) addBtn.onclick = function(){ add(); addBtn.textContent = 'Added'; setTimeout(function(){ addBtn.textContent='Add to Cart'; }, 1200); };
+      if(buyBtn) buyBtn.onclick = function(){ add(); window.location.href = 'checkout'; };
+    }
+    render();
+  }
+
+  function findInStatic(){
+    if(isNaN(wantedId)) return null;
+    return (window.products || []).find(function(p){ return p.id === wantedId; }) || null;
+  }
+
+  var initial = findInStatic();
+  if(initial) show(initial);
+
+  if(window.SupabaseStore){
+    window.SupabaseStore.loadProducts().then(function(db){
+      if(!db || !db.length) return;
+      var merged = window.SupabaseStore.mergeProducts(window.products, db);
+      window.products = merged;
+      var p = isNaN(wantedId) ? null : merged.find(function(x){ return x.id === wantedId; });
+      show(p);
+    }).catch(function(){ if(!initial) wrap.innerHTML = '<div class="empty">Could not load product. <a href="index">Back to shop</a></div>'; });
+  }
+})();
+</script>
+</body>
+</html>

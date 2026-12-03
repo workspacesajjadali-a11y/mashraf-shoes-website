@@ -74,6 +74,8 @@ function productToRow(p) {
     seo_description: p.seoDescription || null,
     seo_keywords: p.seoKeywords || null,
     variants: p.variants || [],
+    in_stock: p.inStock === false ? false : true,
+    stock_qty: p.stockQty || {},
     sort_order: p.id
   };
 }
