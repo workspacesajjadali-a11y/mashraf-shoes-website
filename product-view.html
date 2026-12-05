@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light only">
-<meta name="robots" content="noindex, follow">
+<meta name="robots" content="index, follow">
 <title>Product — M Ashraf Shoes</title>
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <style>
@@ -64,8 +64,53 @@
     return map[name] || '#ccc';
   }
 
+  function setMeta(attr, key, val){
+    if(!val) return;
+    var el = document.head.querySelector('meta[' + attr + '="' + key + '"]');
+    if(!el){ el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute('content', val);
+  }
+
+  function applySeo(p){
+    var title = p.seoTitle || (p.name + ' Online in Pakistan | M Ashraf Shoes');
+    var desc = p.seoDescription || '';
+    document.title = title;
+    setMeta('name', 'description', desc);
+    if(p.seoKeywords && p.seoKeywords.length){
+      setMeta('name', 'keywords', p.seoKeywords.join(', '));
+    }
+    setMeta('property', 'og:title', p.ogTitle || title);
+    setMeta('property', 'og:description', p.ogDescription || desc);
+    setMeta('property', 'og:type', 'product');
+    var img = p.variants && p.variants[0] && p.variants[0].images && p.variants[0].images[0];
+    if(img){ setMeta('property', 'og:image', img); }
+    var link = document.head.querySelector('link[rel="canonical"]');
+    if(!link){ link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
+    link.href = 'https://mashrafshoes.store/product-view?id=' + p.id;
+
+    var ld = document.getElementById('productLd');
+    if(!ld){ ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'productLd'; document.head.appendChild(ld); }
+    var data = {
+      '@context': 'https://schema.org/',
+      '@type': 'Product',
+      name: p.name,
+      description: desc || p.description || p.name,
+      image: (p.variants || []).reduce(function(a, v){ return a.concat(v.images || []); }, []),
+      brand: { '@type': 'Brand', name: p.brand || 'M Ashraf Shoes' },
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'PKR',
+        price: String(p.price),
+        availability: p.inStock === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+        url: 'https://mashrafshoes.store/product-view?id=' + p.id
+      }
+    };
+    ld.textContent = JSON.stringify(data);
+  }
+
   function show(product){
     if(!product){ wrap.innerHTML = '<div class="empty">Product not found. <a href="index">Back to shop</a></div>'; return; }
+    applySeo(product);
     var vi = 0;
     var colorParam = params.get('color');
     if(colorParam){ var found = product.variants.findIndex(function(v){ return v.color === colorParam; }); if(found > -1) vi = found; }

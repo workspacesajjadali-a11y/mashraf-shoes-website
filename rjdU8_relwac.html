@@ -93,13 +93,35 @@
   .color-chips{ display:flex; flex-wrap:wrap; gap:8px; }
   .color-chip{ padding:8px 14px; border-radius:20px; border:1.5px solid #d6dcd8; background:#fff; font-size:.82rem; font-weight:600; cursor:pointer; }
   .color-chip.active{ border-color:#1B5E43; background:#1B5E43; color:#fff; }
-  .size-chips{ display:flex; flex-wrap:wrap; gap:9px; }
+  .size-chips{ display:flex; flex-direction:column; gap:8px; }
   .size-chip{ min-width:64px; padding:10px 8px; border-radius:10px; border:1.5px solid #cfe8da; background:#eef6f1; color:#1B5E43; cursor:pointer; text-align:center; font-weight:700; font-size:.9rem; }
   .size-chip .q{ display:block; font-size:.62rem; font-weight:600; opacity:.85; margin-top:2px; }
   .size-chip.off{ border-color:#f0c9c5; background:#fbe7e5; color:#B3261E; }
   .size-chip small{ display:block; font-size:.6rem; font-weight:600; margin-top:2px; }
+  .size-row{ display:flex; align-items:center; gap:10px; background:#eef6f1; border:1.5px solid #cfe8da; border-radius:10px; padding:7px 10px; }
+  .size-row.low{ background:#fdf6e6; border-color:#f0dca8; }
+  .size-row.off{ background:#fbe7e5; border-color:#f0c9c5; }
+  .sr-size{ min-width:42px; font-weight:700; font-size:1rem; color:#171614; }
+  .sr-btn{ width:34px; height:34px; border-radius:8px; border:1px solid #cbd3ce; background:#fff; font-size:1.15rem; line-height:1; cursor:pointer; font-weight:700; }
+  .sr-qty{ width:60px; text-align:center; padding:7px 4px; border:1px solid #ccc; border-radius:8px; font-size:.95rem; font-weight:700; }
+  .sr-state{ margin-left:auto; font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:20px; }
+  .sr-state.on{ background:#e4f2eb; color:#1B5E43; }
+  .sr-state.off{ background:#fbe7e5; color:#B3261E; }
   .sm-actions{ display:flex; gap:10px; margin-top:18px; align-items:center; flex-wrap:wrap; }
   .sm-empty{ color:#888; font-size:.85rem; }
+  /* SEO block */
+  .seo-box{ background:#f7f9f8; border:1px solid #e3e6e2; border-radius:10px; padding:14px 16px; margin-top:14px; }
+  .seo-head{ display:flex; justify-content:space-between; align-items:center; font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#557; margin-bottom:10px; }
+  .seo-head .seo-regen{ padding:6px 12px; font-size:.75rem; }
+  .seo-box label{ display:block; font-size:.72rem; font-weight:600; color:#555; margin:10px 0 4px; }
+  .seo-box input, .seo-box textarea{ width:100%; padding:7px 9px; border:1px solid #ccc; border-radius:6px; font-size:.85rem; font-family:inherit; }
+  .seo-count{ float:right; font-weight:500; color:#999; font-size:.68rem; }
+  .seo-count.good{ color:#1B5E43; }
+  .seo-count.warn{ color:#B3261E; }
+  .seo-preview{ background:#fff; border:1px solid #e3e6e2; border-radius:8px; padding:10px 12px; margin-top:12px; }
+  .seo-preview-title{ color:#1a0dab; font-size:1rem; line-height:1.3; margin-bottom:2px; }
+  .seo-preview-url{ color:#0d652d; font-size:.76rem; margin-bottom:3px; }
+  .seo-preview-desc{ color:#4d5156; font-size:.8rem; line-height:1.4; }
   @media (max-width:720px){
     .sm-body{ grid-template-columns:1fr; }
     .sm-image{ max-width:280px; }
@@ -246,6 +268,25 @@
     </div>
     <label style="display:block;font-size:.75rem;font-weight:600;color:#555;margin-top:10px;">Description</label>
     <textarea id="np_desc" rows="3" style="width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:.85rem;"></textarea>
+
+    <div class="seo-box">
+      <div class="seo-head">
+        <span>SEO — auto-filled, edit if you like</span>
+        <button type="button" class="btn-outline seo-regen" onclick="regenSeo()">Regenerate</button>
+      </div>
+      <label>Meta title <span class="seo-count" id="seo_title_count"></span></label>
+      <input type="text" id="np_seo_title" placeholder="Auto-generated from product name">
+      <label>Meta description <span class="seo-count" id="seo_desc_count"></span></label>
+      <textarea id="np_seo_desc" rows="2" placeholder="Auto-generated from product details"></textarea>
+      <label>Keywords</label>
+      <input type="text" id="np_seo_keywords" placeholder="Auto-generated">
+      <div class="seo-preview">
+        <div class="seo-preview-title" id="seo_pv_title">Product title — M Ashraf Shoes</div>
+        <div class="seo-preview-url" id="seo_pv_url">https://mashrafshoes.store/product-view?id=…</div>
+        <div class="seo-preview-desc" id="seo_pv_desc">Meta description preview…</div>
+      </div>
+    </div>
+
     <label style="display:block;font-size:.75rem;font-weight:600;color:#555;margin-top:10px;">Photos</label>
     <div class="drop" id="np_drop">Click or drag images here — compressed automatically</div>
     <input type="file" id="np_files" accept="image/*" multiple style="display:none;">
@@ -429,7 +470,7 @@
   const STORAGE_BUCKET = 'product-images';
   let newImages = [];   // [{file, name, dataUrl}]
 
-  function openAdd(){ document.getElementById('addModal').classList.add('open'); }
+  function openAdd(){ document.getElementById('addModal').classList.add('open'); fillSeo(false); }
   function closeAdd(){
     document.getElementById('addModal').classList.remove('open');
     newImages = []; renderThumbs();
@@ -500,6 +541,84 @@
     return urls;
   }
 
+  /* ---------------- AUTO SEO ---------------- */
+
+  const CATEGORY_WORD = { women: "Women's", men: "Men's", kids: "Kids'", bridal: "Bridal" };
+
+  function seoContext(){
+    const name = document.getElementById('np_name').value.trim();
+    const category = document.getElementById('np_category').value;
+    const price = parseFloat(document.getElementById('np_price').value);
+    const material = document.getElementById('np_material').value.trim();
+    const color = document.getElementById('np_color').value.trim();
+    const sizesRaw = document.getElementById('np_sizes').value;
+    const sizes = sizesRaw.split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+    return { name: name, category: category, price: price, material: material, color: color, sizes: sizes };
+  }
+
+  function buildSeo(ctx){
+    const cat = CATEGORY_WORD[ctx.category] || '';
+    const name = ctx.name || 'New Product';
+    const titleName = cat && name.toLowerCase().indexOf(cat.toLowerCase().replace("'s","")) === -1
+      ? (name + ' — ' + cat.replace(/s$/, '') + ' Shoes')
+      : name;
+    const title = (titleName + ' Online in Pakistan | M Ashraf Shoes').slice(0, 60);
+
+    const bits = [];
+    bits.push('Buy ' + name + ' online in Pakistan.');
+    if(ctx.color) bits.push(ctx.color + ' colour.');
+    if(ctx.sizes.length) bits.push('Sizes ' + ctx.sizes[0] + '–' + ctx.sizes[ctx.sizes.length - 1] + '.');
+    if(ctx.material) bits.push(ctx.material + '.');
+    bits.push('Nationwide Cash on Delivery.');
+    let desc = bits.join(' ');
+    if(desc.length > 158) desc = desc.slice(0, 155).replace(/[\s,.;]+$/, '') + '…';
+
+    const kw = [name.toLowerCase(), 'shoes pakistan', 'm ashraf shoes'];
+    if(ctx.category) kw.push(ctx.category + ' shoes');
+    if(ctx.color) kw.push(ctx.color.toLowerCase() + ' shoes');
+    const keywords = Array.from(new Set(kw)).join(', ');
+
+    return { title: title, description: desc, keywords: keywords };
+  }
+
+  function fillSeo(force){
+    const ctx = seoContext();
+    if(!force && (document.getElementById('np_seo_title').value.trim())) return;
+    const seo = buildSeo(ctx);
+    document.getElementById('np_seo_title').value = seo.title;
+    document.getElementById('np_seo_desc').value = seo.description;
+    document.getElementById('np_seo_keywords').value = seo.keywords;
+    updateSeoPreview();
+  }
+
+  function regenSeo(){ fillSeo(true); }
+
+  function updateSeoPreview(){
+    const title = document.getElementById('np_seo_title').value.trim();
+    const desc = document.getElementById('np_seo_desc').value.trim();
+    const id = (window.products || []).reduce(function(m, p){ return Math.max(m, p.id); }, 0) + 1;
+    document.getElementById('seo_pv_title').textContent = title || 'Product title — M Ashraf Shoes';
+    document.getElementById('seo_pv_url').textContent = 'https://mashrafshoes.store/product-view?id=' + id;
+    document.getElementById('seo_pv_desc').textContent = desc || 'Meta description preview…';
+
+    const tc = document.getElementById('seo_title_count');
+    const dc = document.getElementById('seo_desc_count');
+    tc.textContent = title.length + '/60';
+    tc.className = 'seo-count ' + (title.length >= 30 && title.length <= 60 ? 'good' : (title.length > 60 ? 'warn' : ''));
+    dc.textContent = desc.length + '/158';
+    dc.className = 'seo-count ' + (desc.length >= 70 && desc.length <= 158 ? 'good' : (desc.length > 158 ? 'warn' : ''));
+  }
+
+  ['np_name','np_category','np_price','np_material','np_color','np_sizes'].forEach(function(id){
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', function(){ fillSeo(false); });
+    if(el) el.addEventListener('change', function(){ fillSeo(false); });
+  });
+  ['np_seo_title','np_seo_desc'].forEach(function(id){
+    const el = document.getElementById(id);
+    if(el) el.addEventListener('input', updateSeoPreview);
+  });
+
   async function createProduct(){
     if(!hasSales()){ alert('Supabase is not configured.'); return; }
     const name = document.getElementById('np_name').value.trim();
@@ -526,6 +645,9 @@
 
       const id = (window.products || []).reduce(function(m, p){ return Math.max(m, p.id); }, 0) + 1;
       const pageUrl = 'product-view';
+      const seoTitle = document.getElementById('np_seo_title').value.trim();
+      const seoDesc = document.getElementById('np_seo_desc').value.trim();
+      const seoKw = document.getElementById('np_seo_keywords').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
       const fields = {
         id: id,
         name: name,
@@ -538,6 +660,9 @@
         material: document.getElementById('np_material').value || '',
         pageUrl: pageUrl,
         description: document.getElementById('np_desc').value || '',
+        seoTitle: seoTitle,
+        seoDescription: seoDesc,
+        seoKeywords: seoKw,
         whatsappNumber: '923165856079',
         variants: [{ color: color, images: urls, sizes: sizes }],
         stockQty: stockQty
@@ -825,11 +950,17 @@
     const colorAttr = encodeURIComponent(stockColor);
     document.getElementById('sm_sizes').innerHTML = sizes.map(function(s){
       const qty = sizeStock(p, stockColor, s);
-      const off = qty === 0 || avail.indexOf(Number(s)) === -1;
-      const qLabel = typeof qty === 'number' ? qty + ' left' : 'in stock';
-      return '<button class="size-chip' + (off ? ' off' : '') + '" onclick="toggleSize(' + p.id + ', decodeURIComponent(\'' + colorAttr + '\'), ' + s + ')">' +
-        s + '<span class="q">' + (off ? 'out' : qLabel) + '</span>' +
-        '<small>' + (off ? 'Tap: in stock' : 'Tap: out') + '</small></button>';
+      const n = typeof qty === 'number' ? qty : 1;
+      const off = n === 0 || avail.indexOf(Number(s)) === -1;
+      const cls = off ? ' off' : (n <= 2 ? ' low' : '');
+      return '<div class="size-row' + cls + '">' +
+        '<span class="sr-size">' + s + '</span>' +
+        '<button class="sr-btn" onclick="stepSize(' + p.id + ', decodeURIComponent(\'' + colorAttr + '\'), ' + s + ', -1)">&minus;</button>' +
+        '<input class="sr-qty" type="number" min="0" step="1" value="' + (off ? 0 : n) + '" ' +
+          'onchange="setSizeQty(' + p.id + ', decodeURIComponent(\'' + colorAttr + '\'), ' + s + ', this.value)">' +
+        '<button class="sr-btn" onclick="stepSize(' + p.id + ', decodeURIComponent(\'' + colorAttr + '\'), ' + s + ', 1)">+</button>' +
+        '<span class="sr-state ' + (off ? 'off' : 'on') + '">' + (off ? 'Out' : 'In stock') + '</span>' +
+        '</div>';
     }).join('');
   }
 
@@ -839,31 +970,39 @@
     if(p) renderStockModal(p);
   }
 
-  function toggleSize(id, color, size){
+  function setSizeQty(id, color, size, val){
     const p = (window.products || []).find(function(x){ return x.id === Number(id); });
     if(!p) return;
-    const qty = sizeStock(p, color, size);
-    const variant = (p.variants || []).find(function(v){ return v.color === color; });
-    const isAvailable = variant && variant.sizes && variant.sizes.map(Number).indexOf(Number(size)) !== -1 && qty !== 0;
-    const goingOut = isAvailable;
-    applySizeChange(p, color, size, goingOut);
-    render();
-    renderStockModal(p);
-    renderStock();
-    document.getElementById('sm_status').innerHTML = goingOut
-      ? '<span style="color:#B3261E;">Marked out of stock — saving…</span>'
-      : '<span style="color:#1B5E43;">Marked back in stock — saving…</span>';
+    let n = parseInt(val, 10);
+    if(isNaN(n) || n < 0) n = 0;
+    applyQty(p, color, size, n);
+    renderStockModal(p); renderStock();
+    document.getElementById('sm_status').innerHTML = '<span style="color:#1B5E43;">Saving…</span>';
     persistStock(p);
   }
 
-  function applySizeChange(p, color, size, out){
+  function stepSize(id, color, size, delta){
+    const p = (window.products || []).find(function(x){ return x.id === Number(id); });
+    if(!p) return;
+    const cur = sizeStock(p, color, size);
+    const base = typeof cur === 'number' ? cur : 1;
+    const n = Math.max(0, base + delta);
+    applyQty(p, color, size, n);
+    renderStockModal(p); renderStock();
+    document.getElementById('sm_status').innerHTML = '<span style="color:#1B5E43;">Saving…</span>';
+    persistStock(p);
+  }
+
+  /* n = 0 -> out of stock (removed from sizes, but remembered via stockQty 0).
+     n > 0 -> available with that quantity. One physical inventory record. */
+  function applyQty(p, color, size, n){
     p.stockQty = p.stockQty || {};
     const variant = (p.variants || []).find(function(v){ return v.color === color; });
-    if(out){
+    if(n <= 0){
       p.stockQty[color + '|' + size] = 0;
       if(variant) variant.sizes = (variant.sizes || []).filter(function(s){ return Number(s) !== Number(size); });
     }else{
-      delete p.stockQty[color + '|' + size];
+      p.stockQty[color + '|' + size] = n;
       if(variant){
         if(!variant.sizes) variant.sizes = [];
         if(variant.sizes.map(Number).indexOf(Number(size)) === -1) variant.sizes.push(size);
