@@ -771,6 +771,24 @@
     19:'Bridal',20:'Khussa',21:'Chappal',22:'Khussa',23:'Khussa'
   };
 
+  function typeOf(p){
+    if(productType[p.id]) return productType[p.id];
+    var norm = {
+      'sandal':'Sandals','sandals':'Sandals','chappal':'Chappal','chappals':'Chappal',
+      'khussa':'Khussa','khussas':'Khussa','loafer':'Loafers','loafers':'Loafers',
+      'slipper':'Slippers','slippers':'Slippers','slide':'Slippers','slides':'Slippers',
+      'bridal':'Bridal','wedding':'Bridal','heel':'Sandals','heels':'Sandals',
+      'pump':'Sandals','pumps':'Sandals','flat':'Chappal','flats':'Chappal','shoes':'Sandals'
+    };
+    var spec = (p.content && p.content.specifications) || {};
+    var sub = String(spec.subcategory || p.subcategory || '').toLowerCase().trim();
+    var name = String(p.name || '').toLowerCase();
+    if(norm[sub]) return norm[sub];
+    var keys = ['sandals','chappal','khussa','loafers','slippers','bridal','slides'];
+    for(var i=0;i<keys.length;i++){ if(name.indexOf(keys[i]) > -1) return norm[keys[i]]; }
+    return null;
+  }
+
   const swatchColors = {
     'Maroon':'#7A1F2B','Mustard':'#C6A15B','Pink':'#E8B4BC','Grey':'#9B9B93',
     'White':'#F0F0EC','Silver (Black Sole)':'#B8B8B0','Black':'#1A1A18','Red':'#B3261E',
@@ -812,7 +830,7 @@
 
   function render(){
     let list = currentFilter === 'all' ? [...products] : products.filter(p => p.category === currentFilter);
-    if(currentType !== 'all') list = list.filter(p => productType[p.id] === currentType);
+    if(currentType !== 'all') list = list.filter(p => typeOf(p) === currentType);
 
     if(searchTerm){
       list = list.filter(p =>
@@ -888,7 +906,7 @@
   function buildTypeChips(){
     const pool = currentFilter === 'all' ? [...products] : products.filter(p => p.category === currentFilter);
     const seen = [];
-    pool.forEach(p => { const t = productType[p.id]; if(t && !seen.includes(t)) seen.push(t); });
+    pool.forEach(p => { const t = typeOf(p); if(t && !seen.includes(t)) seen.push(t); });
     if(!seen.length){ typeRow.innerHTML = ''; return; }
     typeRow.innerHTML = `<button class="type-chip ${currentType === 'all' ? 'active' : ''}" data-type="all">All</button>` +
       seen.map(t => `<button class="type-chip ${currentType === t ? 'active' : ''}" data-type="${t}">${t}</button>`).join('');
