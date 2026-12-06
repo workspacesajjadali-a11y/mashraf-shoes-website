@@ -107,6 +107,8 @@
   .sr-state{ margin-left:auto; font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:20px; }
   .sr-state.on{ background:#e4f2eb; color:#1B5E43; }
   .sr-state.off{ background:#fbe7e5; color:#B3261E; }
+  .add-size{ display:flex; gap:8px; margin-top:12px; align-items:center; }
+  .sr-conv{ font-size:.68rem; color:#667; white-space:nowrap; margin-left:4px; }
   .sm-actions{ display:flex; gap:10px; margin-top:18px; align-items:center; flex-wrap:wrap; }
   .sm-empty{ color:#888; font-size:.85rem; }
   /* SEO block */
@@ -235,6 +237,10 @@
         <div class="color-chips" id="sm_colors"></div>
         <div class="sm-label">Sizes — tap to toggle</div>
         <div class="size-chips" id="sm_sizes"></div>
+        <div class="add-size">
+          <input type="number" id="newSizeInput" step="1" min="1" placeholder="Size e.g. 16" style="width:120px;padding:8px;border:1px solid #ccc;border-radius:8px;">
+          <button class="btn-outline" onclick="addSize()">+ Add size</button>
+        </div>
         <div class="sm-actions">
           <span id="sm_status" style="font-size:.82rem;"></span>
         </div>
@@ -942,13 +948,10 @@
     }).join('');
 
     const sizes = allSizesFor(p, stockColor);
-    if(!sizes.length){
-      document.getElementById('sm_sizes').innerHTML = '<p class="sm-empty">No sizes for this colour.</p>';
-      return;
-    }
     const avail = variant && variant.sizes ? variant.sizes.map(Number) : [];
     const colorAttr = encodeURIComponent(stockColor);
-    document.getElementById('sm_sizes').innerHTML = sizes.map(function(s){
+    const gender = p.category === 'men' ? 'men' : 'women';
+    let rows = sizes.map(function(s){
       const qty = sizeStock(p, stockColor, s);
       const n = typeof qty === 'number' ? qty : 1;
       const off = n === 0 || avail.indexOf(Number(s)) === -1;
@@ -960,8 +963,41 @@
           'onchange="setSizeQty(' + p.id + ', decodeURIComponent(\'' + colorAttr + '\'), ' + s + ', this.value)">' +
         '<button class="sr-btn" onclick="stepSize(' + p.id + ', decodeURIComponent(\'' + colorAttr + '\'), ' + s + ', 1)">+</button>' +
         '<span class="sr-state ' + (off ? 'off' : 'on') + '">' + (off ? 'Out' : 'In stock') + '</span>' +
+        '<span class="sr-conv">' + convertLabel(s, gender) + '</span>' +
         '</div>';
     }).join('');
+    if(!sizes.length) rows = '<p class="sm-empty">No sizes yet — add one below.</p>';
+    document.getElementById('sm_sizes').innerHTML = rows;
+  }
+
+  /* UK / US / EU conversion. Stored size is treated as EU if >=35,
+     otherwise as UK. US differs for men vs women. Approximate. */
+  const WOMEN = {
+    eu:[35,36,37,38,39,40,41,42], uk:[2.5,3.5,4,5,6,6.5,7.5,8], us:[5,6,6.5,7.5,8.5,9,10,11]
+  };
+  const MEN = {
+    eu:[38,39,40,41,42,43,44,45,46], uk:[5,5.5,6,7,8,9,9.5,10.5,11.5], us:[6,6.5,7,8,9,10,10.5,11.5,12.5]
+  };
+  function nearest(arr, val){ let bi=0, bd=1e9; arr.forEach(function(a,i){ var d=Math.abs(a-val); if(d<bd){bd=d;bi=i;} }); return bi; }
+  function convertLabel(size, gender){
+    var t = gender==='men'?MEN:WOMEN;
+    var s = Number(size);
+    var i;
+    if(s>=35){ i = nearest(t.eu, s); return 'EU '+t.eu[i]+' · UK '+t.uk[i]+' · US '+t.us[i]; }
+    i = nearest(t.uk, s); return 'UK '+t.uk[i]+' · US '+t.us[i]+' · EU '+t.eu[i];
+  }
+
+  function addSize(){
+    const p = (window.products || []).find(function(x){ return x.id === currentStockId; });
+    if(!p) return;
+    const inp = document.getElementById('newSizeInput');
+    const s = parseFloat(inp.value);
+    if(isNaN(s) || s <= 0){ inp.focus(); return; }
+    inp.value = '';
+    applyQty(p, stockColor, s, 1);
+    render(); renderStockModal(p); renderStock();
+    document.getElementById('sm_status').innerHTML = '<span style="color:#1B5E43;">Size ' + s + ' added — saving…</span>';
+    persistStock(p);
   }
 
   function pickColor(color){
