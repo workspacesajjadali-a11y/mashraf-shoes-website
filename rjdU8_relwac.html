@@ -253,57 +253,19 @@
 <div class="modal-back" id="addModal">
   <div class="modal">
     <h2>Add product</h2>
-    <p class="sub">Paste a product JSON (optional, from ChatGPT etc.) then attach photos. Fields fill automatically and the product goes live.</p>
-    <label style="display:block;font-size:.75rem;font-weight:600;color:#555;">Product JSON (optional)</label>
-    <textarea id="np_json" rows="4" placeholder='{"product_name":"...","category":"women","price":1999,"color":"Black","sizes":[6,7,8],"stock_qty":{"6":2,"7":1},"material":"...","description":"..."}' style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:.8rem;font-family:monospace;margin:4px 0 8px;"></textarea>
-    <button type="button" class="btn-outline" onclick="fillFromJson()">Fill form from JSON</button>
-    <div class="grid2" style="margin-top:10px;">
-      <div><label>Product name</label><input type="text" id="np_name" placeholder="e.g. Eid Embroidered Khussa"></div>
-      <div><label>Category</label>
-        <select id="np_category">
-          <option value="women">Women</option><option value="men">Men</option>
-          <option value="kids">Kids</option><option value="bridal">Bridal</option>
-        </select>
-      </div>
-      <div><label>Price (Rs)</label><input type="number" id="np_price" min="0" step="1"></div>
-      <div><label>Old price (optional)</label><input type="number" id="np_old" min="0" step="1"></div>
-      <div><label>Badge</label>
-        <select id="np_badge"><option value="">None</option><option value="Sale">Sale</option><option value="New">New</option></select>
-      </div>
-      <div><label>Delivery charge (Rs)</label><input type="number" id="np_delivery" min="0" step="50" value="250"></div>
-      <div><label>Color</label><input type="text" id="np_color" placeholder="e.g. Black"></div>
-      <div><label>Sizes (comma separated)</label><input type="text" id="np_sizes" placeholder="e.g. 6,7,8,9"></div>
-      <div><label>Quantities (size:qty)</label><input type="text" id="np_qty" placeholder="e.g. 6:2,7:1,8:3"></div>
-      <div><label>Material</label><input type="text" id="np_material" placeholder="optional"></div>
-    </div>
-    <label style="display:block;font-size:.75rem;font-weight:600;color:#555;margin-top:10px;">Description</label>
-    <textarea id="np_desc" rows="3" style="width:100%;padding:6px 8px;border:1px solid #ccc;border-radius:6px;font-size:.85rem;"></textarea>
+    <p class="sub">Paste the product JSON and attach photographs. That's it — photos are compressed automatically and the product goes live.</p>
 
-    <div class="seo-box">
-      <div class="seo-head">
-        <span>SEO — auto-filled, edit if you like</span>
-        <button type="button" class="btn-outline seo-regen" onclick="regenSeo()">Regenerate</button>
-      </div>
-      <label>Meta title <span class="seo-count" id="seo_title_count"></span></label>
-      <input type="text" id="np_seo_title" placeholder="Auto-generated from product name">
-      <label>Meta description <span class="seo-count" id="seo_desc_count"></span></label>
-      <textarea id="np_seo_desc" rows="2" placeholder="Auto-generated from product details"></textarea>
-      <label>Keywords</label>
-      <input type="text" id="np_seo_keywords" placeholder="Auto-generated">
-      <div class="seo-preview">
-        <div class="seo-preview-title" id="seo_pv_title">Product title — M Ashraf Shoes</div>
-        <div class="seo-preview-url" id="seo_pv_url">https://mashrafshoes.store/product-view?id=…</div>
-        <div class="seo-preview-desc" id="seo_pv_desc">Meta description preview…</div>
-      </div>
-    </div>
+    <label style="display:block;font-size:.8rem;font-weight:700;color:#1B5E43;margin-bottom:4px;">1. Product JSON</label>
+    <textarea id="np_json" rows="14" placeholder="Paste the full product JSON here…" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:.8rem;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.35;"></textarea>
 
-    <label style="display:block;font-size:.75rem;font-weight:600;color:#555;margin-top:10px;">Photos</label>
+    <label style="display:block;font-size:.8rem;font-weight:700;color:#1B5E43;margin:16px 0 4px;">2. Photographs</label>
     <div class="drop" id="np_drop">Click or drag images here — compressed automatically</div>
     <input type="file" id="np_files" accept="image/*" multiple style="display:none;">
     <div class="thumbs" id="np_thumbs"></div>
+    <div id="np_preview" style="font-size:.8rem;color:#555;margin-top:8px;"></div>
     <div class="actions">
       <button class="btn-outline" onclick="closeAdd()">Cancel</button>
-      <button class="btn-primary" id="np_save" onclick="createProduct()">Create product</button>
+      <button class="btn-primary" id="np_save" onclick="createProduct()">Validate &amp; Publish</button>
     </div>
   </div>
 </div>
@@ -480,39 +442,29 @@
   const STORAGE_BUCKET = 'product-images';
   let newImages = [];   // [{file, name, dataUrl}]
 
-  function openAdd(){ document.getElementById('addModal').classList.add('open'); fillSeo(false); }
-
-  function fillFromJson(){
-    var t = document.getElementById('np_json').value.trim();
-    if(!t){ return; }
-    var j;
-    try{ j = JSON.parse(t); }catch(e){ alert('Invalid JSON: ' + e.message); return; }
-    function set(id,v){ if(v!==undefined && v!==null && document.getElementById(id)) document.getElementById(id).value=v; }
-    set('np_name', j.product_name || j.name);
-    set('np_category', j.category);
-    set('np_price', j.price);
-    set('np_old', j.old_price || j.oldPrice);
-    set('np_badge', j.badge);
-    set('np_delivery', j.delivery_charge || j.deliveryCharge);
-    set('np_color', j.color);
-    set('np_material', j.material);
-    set('np_desc', j.description);
-    if(Array.isArray(j.sizes)) set('np_sizes', j.sizes.join(','));
-    var q = j.stock_qty || j.stockQty;
-    if(q && typeof q === 'object'){
-      var parts = Object.keys(q).map(function(k){ return k + ':' + (q[k].qty!==undefined?q[k].qty:q[k]); });
-      set('np_qty', parts.join(','));
+  function openAdd(){ document.getElementById('addModal').classList.add('open'); }
+  document.addEventListener('input', function(e){
+    if(e.target && e.target.id === 'np_json'){
+      var pv = document.getElementById('np_preview');
+      if(!pv) return;
+      var t = e.target.value.trim();
+      if(!t){ pv.textContent = ''; return; }
+      try{
+        var j = JSON.parse(t);
+        var nm = j.product_name || j.name || '(no name)';
+        var pr = j.price != null ? ('Rs ' + j.price) : '(no price)';
+        var sz = Array.isArray(j.sizes) ? (j.sizes.length + ' sizes') : '';
+        pv.innerHTML = '<span style="color:#1B5E43;">Valid JSON ✓</span> — ' + nm + ' · ' + pr + (sz?' · '+sz:'');
+      }catch(err){
+        pv.innerHTML = '<span style="color:#B3261E;">Invalid JSON: ' + err.message + '</span>';
+      }
     }
-    var seo = j.seo || {};
-    set('np_seo_title', seo.meta_title);
-    set('np_seo_desc', seo.meta_description);
-    if(Array.isArray(seo.secondary_keywords)) set('np_seo_keywords', seo.secondary_keywords.join(', '));
-    fillSeo(false); updateSeoPreview();
-    document.getElementById('status').innerHTML = '<span class="ok">Form filled from JSON. Add photos, then create.</span>';
-  }
+  });
   function closeAdd(){
     document.getElementById('addModal').classList.remove('open');
     newImages = []; renderThumbs();
+    var j=document.getElementById('np_json'); if(j) j.value='';
+    var pv=document.getElementById('np_preview'); if(pv) pv.textContent='';
   }
 
   function slug(s){
@@ -580,144 +532,101 @@
     return urls;
   }
 
-  /* ---------------- AUTO SEO ---------------- */
+  /* ---------------- JSON PRODUCT PUBLISH ---------------- */
 
-  const CATEGORY_WORD = { women: "Women's", men: "Men's", kids: "Kids'", bridal: "Bridal" };
-
-  function seoContext(){
-    const name = document.getElementById('np_name').value.trim();
-    const category = document.getElementById('np_category').value;
-    const price = parseFloat(document.getElementById('np_price').value);
-    const material = document.getElementById('np_material').value.trim();
-    const color = document.getElementById('np_color').value.trim();
-    const sizesRaw = document.getElementById('np_sizes').value;
-    const sizes = sizesRaw.split(',').map(function(x){ return x.trim(); }).filter(Boolean);
-    return { name: name, category: category, price: price, material: material, color: color, sizes: sizes };
+  function parseJson(){
+    var t = (document.getElementById('np_json').value || '').trim();
+    if(!t) throw new Error('Please paste the product JSON first.');
+    var j;
+    try{ j = JSON.parse(t); }catch(e){ throw new Error('Invalid JSON: ' + e.message); }
+    return j;
   }
 
-  function buildSeo(ctx){
-    const cat = CATEGORY_WORD[ctx.category] || '';
-    const name = ctx.name || 'New Product';
-    const titleName = cat && name.toLowerCase().indexOf(cat.toLowerCase().replace("'s","")) === -1
-      ? (name + ' — ' + cat.replace(/s$/, '') + ' Shoes')
-      : name;
-    const title = (titleName + ' Online in Pakistan | M Ashraf Shoes').slice(0, 60);
+  function jsonToFields(j, urls){
+    if(!j || typeof j !== 'object') throw new Error('JSON must be an object.');
+    var name = j.product_name || j.name;
+    var price = parseFloat(j.price);
+    var cat = (j.category || 'women').toLowerCase();
+    if(cat === 'male') cat = 'men'; if(cat === 'female') cat = 'women';
+    if(!name) throw new Error('Missing "product_name".');
+    if(!price || price <= 0) throw new Error('Missing/invalid "price".');
+    if(!cat) cat = 'women';
 
-    const bits = [];
-    bits.push('Buy ' + name + ' online in Pakistan.');
-    if(ctx.color) bits.push(ctx.color + ' colour.');
-    if(ctx.sizes.length) bits.push('Sizes ' + ctx.sizes[0] + '–' + ctx.sizes[ctx.sizes.length - 1] + '.');
-    if(ctx.material) bits.push(ctx.material + '.');
-    bits.push('Nationwide Cash on Delivery.');
-    let desc = bits.join(' ');
-    if(desc.length > 158) desc = desc.slice(0, 155).replace(/[\s,.;]+$/, '') + '…';
+    var color = j.color || 'Default';
+    var sizes = Array.isArray(j.sizes) ? j.sizes.map(Number).filter(function(x){return !isNaN(x);}) : [];
+    var stockQty = {};
+    var q = j.stock_qty || j.stockQty;
+    if(q && typeof q === 'object'){
+      Object.keys(q).forEach(function(k){
+        var n = parseInt(typeof q[k] === 'object' ? (q[k].qty!=null?q[k].qty:q[k].value) : q[k], 10);
+        if(!isNaN(n)) stockQty[color + '|' + parseFloat(k)] = n;
+      });
+    }
+    if(!sizes.length) sizes = Object.keys(stockQty).map(function(k){ return parseFloat(k.split('|')[1]); });
 
-    const kw = [name.toLowerCase(), 'shoes pakistan', 'm ashraf shoes'];
-    if(ctx.category) kw.push(ctx.category + ' shoes');
-    if(ctx.color) kw.push(ctx.color.toLowerCase() + ' shoes');
-    const keywords = Array.from(new Set(kw)).join(', ');
+    var seo = j.seo || {};
+    var seoKw = [];
+    if(Array.isArray(seo.secondary_keywords)) seoKw = seoKeywordClean(seoKw.concat(seo.secondary_keywords));
+    if(Array.isArray(seo.tags)) seoKw = seoKeywordClean(seoKw.concat(seo.tags));
+    if(seo.primary_keyword) seoKw = seoKeywordClean([seo.primary_keyword].concat(seoKw));
 
-    return { title: title, description: desc, keywords: keywords };
+    var desc = j.description || j.short_description || '';
+    var material = j.material || '';
+
+    var id = (window.products || []).reduce(function(m, p){ return Math.max(m, p.id); }, 0) + 1;
+    return {
+      id: id,
+      name: name,
+      brand: 'M Ashraf Shoes',
+      category: cat,
+      price: price,
+      oldPrice: (parseFloat(j.old_price || j.oldPrice) || null),
+      badge: j.badge || (parseFloat(j.old_price||j.oldPrice) > price ? 'Sale' : null),
+      deliveryCharge: (j.delivery_charge!=null?j.delivery_charge:(j.deliveryCharge!=null?j.deliveryCharge:0)),
+      material: material,
+      pageUrl: 'product-view',
+      description: desc,
+      seoTitle: seo.meta_title || ((name + ' Online in Pakistan | M Ashraf Shoes').slice(0,60)),
+      seoDescription: seo.meta_description || (j.short_description || desc).slice(0,158),
+      seoKeywords: seoKw,
+      whatsappNumber: '923165856079',
+      variants: [{ color: color, images: urls, sizes: sizes }],
+      stockQty: stockQty,
+      inStock: sizes.length > 0
+    };
   }
 
-  function fillSeo(force){
-    const ctx = seoContext();
-    if(!force && (document.getElementById('np_seo_title').value.trim())) return;
-    const seo = buildSeo(ctx);
-    document.getElementById('np_seo_title').value = seo.title;
-    document.getElementById('np_seo_desc').value = seo.description;
-    document.getElementById('np_seo_keywords').value = seo.keywords;
-    updateSeoPreview();
+  function seoKeywordClean(arr){
+    var seen={}, out=[];
+    (arr||[]).forEach(function(k){ k=String(k).trim(); if(k && !seen[k.toLowerCase()]){ seen[k.toLowerCase()]=1; out.push(k); } });
+    return out;
   }
-
-  function regenSeo(){ fillSeo(true); }
-
-  function updateSeoPreview(){
-    const title = document.getElementById('np_seo_title').value.trim();
-    const desc = document.getElementById('np_seo_desc').value.trim();
-    const id = (window.products || []).reduce(function(m, p){ return Math.max(m, p.id); }, 0) + 1;
-    document.getElementById('seo_pv_title').textContent = title || 'Product title — M Ashraf Shoes';
-    document.getElementById('seo_pv_url').textContent = 'https://mashrafshoes.store/product-view?id=' + id;
-    document.getElementById('seo_pv_desc').textContent = desc || 'Meta description preview…';
-
-    const tc = document.getElementById('seo_title_count');
-    const dc = document.getElementById('seo_desc_count');
-    tc.textContent = title.length + '/60';
-    tc.className = 'seo-count ' + (title.length >= 30 && title.length <= 60 ? 'good' : (title.length > 60 ? 'warn' : ''));
-    dc.textContent = desc.length + '/158';
-    dc.className = 'seo-count ' + (desc.length >= 70 && desc.length <= 158 ? 'good' : (desc.length > 158 ? 'warn' : ''));
-  }
-
-  ['np_name','np_category','np_price','np_material','np_color','np_sizes'].forEach(function(id){
-    const el = document.getElementById(id);
-    if(el) el.addEventListener('input', function(){ fillSeo(false); });
-    if(el) el.addEventListener('change', function(){ fillSeo(false); });
-  });
-  ['np_seo_title','np_seo_desc'].forEach(function(id){
-    const el = document.getElementById(id);
-    if(el) el.addEventListener('input', updateSeoPreview);
-  });
 
   async function createProduct(){
     if(!hasSales()){ alert('Supabase is not configured.'); return; }
-    const name = document.getElementById('np_name').value.trim();
-    const price = parseFloat(document.getElementById('np_price').value);
-    const color = document.getElementById('np_color').value.trim();
-    const sizesRaw = document.getElementById('np_sizes').value;
-    if(!name || !price || !color || !sizesRaw){ alert('Name, price, color and sizes are required.'); return; }
+    var btn = document.getElementById('np_save');
 
-    const btn = document.getElementById('np_save');
+    var j;
+    try{ j = parseJson(); }catch(e){ alert(e.message); return; }
+
     btn.disabled = true; btn.textContent = 'Uploading photos…';
     try{
       const urls = await uploadImages();
-      if(!urls.length){ alert('Please add at least one photo.'); btn.disabled = false; btn.textContent = 'Create product'; return; }
+      if(!urls.length){ alert('Please add at least one photo.'); btn.disabled=false; btn.textContent='Validate & Publish'; return; }
 
-      const sizes = sizesRaw.split(',').map(function(x){ return parseFloat(x.trim()); }).filter(function(x){ return !isNaN(x); });
-      const stockQty = {};
-      document.getElementById('np_qty').value.split(',').forEach(function(pair){
-        const b = pair.split(':');
-        if(b.length === 2){
-          const s = parseFloat(b[0].trim()); const n = parseInt(b[1].trim(), 10);
-          if(!isNaN(s) && !isNaN(n)) stockQty[color + '|' + s] = n;
-        }
-      });
-
-      const id = (window.products || []).reduce(function(m, p){ return Math.max(m, p.id); }, 0) + 1;
-      const pageUrl = 'product-view';
-      const seoTitle = document.getElementById('np_seo_title').value.trim();
-      const seoDesc = document.getElementById('np_seo_desc').value.trim();
-      const seoKw = document.getElementById('np_seo_keywords').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
-      const fields = {
-        id: id,
-        name: name,
-        brand: 'M Ashraf Shoes',
-        category: document.getElementById('np_category').value,
-        price: price,
-        oldPrice: parseFloat(document.getElementById('np_old').value) || null,
-        badge: document.getElementById('np_badge').value || null,
-        deliveryCharge: parseFloat(document.getElementById('np_delivery').value) || 0,
-        material: document.getElementById('np_material').value || '',
-        pageUrl: pageUrl,
-        description: document.getElementById('np_desc').value || '',
-        seoTitle: seoTitle,
-        seoDescription: seoDesc,
-        seoKeywords: seoKw,
-        whatsappNumber: '923165856079',
-        variants: [{ color: color, images: urls, sizes: sizes }],
-        stockQty: stockQty
-      };
-
-      btn.textContent = 'Creating…';
+      const fields = jsonToFields(j, urls);
+      const id = fields.id;
+      btn.textContent = 'Publishing…';
       await window.SupabaseStore.upsertProduct(fields);
 
-      window.products.push(Object.assign({ inStock: true, stockQty: stockQty }, fields));
-      closeAdd(); render();
-      document.getElementById('status').innerHTML = '<span class="ok">Product added and live. New product page: /' + pageUrl + '</span>';
+      window.products.push(fields);
+      closeAdd(); render(); renderStock();
+      document.getElementById('status').innerHTML = '<span class="ok">Product published live → /product-view?id=' + id + '</span>';
     }catch(err){
-      document.getElementById('status').innerHTML = '<span class="err">Add failed: ' + (err && err.message ? err.message : err) + '</span>';
-      alert('Add failed: ' + (err && err.message ? err.message : err));
+      document.getElementById('status').innerHTML = '<span class="err">Publish failed: ' + (err && err.message ? err.message : err) + '</span>';
+      alert('Publish failed: ' + (err && err.message ? err.message : err));
     }finally{
-      btn.disabled = false; btn.textContent = 'Create product';
+      btn.disabled = false; btn.textContent = 'Validate & Publish';
     }
   }
 
