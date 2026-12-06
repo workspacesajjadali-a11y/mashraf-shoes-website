@@ -253,8 +253,11 @@
 <div class="modal-back" id="addModal">
   <div class="modal">
     <h2>Add product</h2>
-    <p class="sub">Fill the details, upload photos, and create the product. Photos are compressed automatically and the product goes live immediately.</p>
-    <div class="grid2">
+    <p class="sub">Paste a product JSON (optional, from ChatGPT etc.) then attach photos. Fields fill automatically and the product goes live.</p>
+    <label style="display:block;font-size:.75rem;font-weight:600;color:#555;">Product JSON (optional)</label>
+    <textarea id="np_json" rows="4" placeholder='{"product_name":"...","category":"women","price":1999,"color":"Black","sizes":[6,7,8],"stock_qty":{"6":2,"7":1},"material":"...","description":"..."}' style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:.8rem;font-family:monospace;margin:4px 0 8px;"></textarea>
+    <button type="button" class="btn-outline" onclick="fillFromJson()">Fill form from JSON</button>
+    <div class="grid2" style="margin-top:10px;">
       <div><label>Product name</label><input type="text" id="np_name" placeholder="e.g. Eid Embroidered Khussa"></div>
       <div><label>Category</label>
         <select id="np_category">
@@ -478,6 +481,35 @@
   let newImages = [];   // [{file, name, dataUrl}]
 
   function openAdd(){ document.getElementById('addModal').classList.add('open'); fillSeo(false); }
+
+  function fillFromJson(){
+    var t = document.getElementById('np_json').value.trim();
+    if(!t){ return; }
+    var j;
+    try{ j = JSON.parse(t); }catch(e){ alert('Invalid JSON: ' + e.message); return; }
+    function set(id,v){ if(v!==undefined && v!==null && document.getElementById(id)) document.getElementById(id).value=v; }
+    set('np_name', j.product_name || j.name);
+    set('np_category', j.category);
+    set('np_price', j.price);
+    set('np_old', j.old_price || j.oldPrice);
+    set('np_badge', j.badge);
+    set('np_delivery', j.delivery_charge || j.deliveryCharge);
+    set('np_color', j.color);
+    set('np_material', j.material);
+    set('np_desc', j.description);
+    if(Array.isArray(j.sizes)) set('np_sizes', j.sizes.join(','));
+    var q = j.stock_qty || j.stockQty;
+    if(q && typeof q === 'object'){
+      var parts = Object.keys(q).map(function(k){ return k + ':' + (q[k].qty!==undefined?q[k].qty:q[k]); });
+      set('np_qty', parts.join(','));
+    }
+    var seo = j.seo || {};
+    set('np_seo_title', seo.meta_title);
+    set('np_seo_desc', seo.meta_description);
+    if(Array.isArray(seo.secondary_keywords)) set('np_seo_keywords', seo.secondary_keywords.join(', '));
+    fillSeo(false); updateSeoPreview();
+    document.getElementById('status').innerHTML = '<span class="ok">Form filled from JSON. Add photos, then create.</span>';
+  }
   function closeAdd(){
     document.getElementById('addModal').classList.remove('open');
     newImages = []; renderThumbs();
