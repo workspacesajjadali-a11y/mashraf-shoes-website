@@ -47,6 +47,14 @@
   .faq-item{ border-bottom:1px solid var(--line); padding:10px 0; }
   .faq-item summary{ cursor:pointer; font-weight:600; font-size:.92rem; }
   .faq-item p{ margin-top:6px; color:rgba(26,26,24,.75); font-size:.88rem; }
+  .size-table{ width:100%; border-collapse:collapse; font-size:.85rem; margin-top:10px; }
+  .size-table th,.size-table td{ border:1px solid var(--line); padding:8px 10px; text-align:center; }
+  .size-table th{ background:rgba(26,26,24,.05); font-weight:600; }
+  .size-table tr.hl{ background:rgba(27,94,67,.12); }
+  .size-calc{ margin-top:16px; }
+  .size-calc input{ padding:10px; border:1px solid var(--line); border-radius:8px; font-size:.95rem; width:130px; }
+  .size-calc button{ padding:10px 16px; border:none; border-radius:8px; background:var(--green); color:#fff; cursor:pointer; font-size:.85rem; margin-left:8px; }
+  .size-note{ font-size:.8rem; color:rgba(26,26,24,.6); margin-top:8px; }
   .empty{ text-align:center; padding:60px 0; color:rgba(26,26,24,.6); }
   @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
 </style>
@@ -184,6 +192,44 @@
 
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+  function sizeHtml(p){
+    var c = p.content || {};
+    var sizes = (p.variants || []).reduce(function(a, v){ return a.concat(v.sizes || []); }, []);
+    sizes = sizes.map(Number).filter(function(n){ return !isNaN(n); });
+    sizes = sizes.filter(function(n, i){ return sizes.indexOf(n) === i; }).sort(function(a,b){ return a-b; });
+    if(!sizes.length) return '';
+    var g = (p.category || '').toLowerCase();
+    if(/kid|girl|boy|teen|child/.test(g)) g = 'kids'; else if(/women|ladies|lady|bridal/.test(g)) g = 'women'; else g = 'men';
+    var T = {
+      women:{uk:[2,3,4,5,6,7,8,9,10],us:[4.5,5.5,6.5,7.5,8.5,9.5,10.5,11.5,12.5],eu:[35,36,37,38,39,40,41,42,43],cm:[21.6,22.2,22.9,23.5,24.1,24.8,25.4,26.0,26.7]},
+      men:{uk:[5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11],us:[6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12],eu:[38,38.5,39,40,41,41.5,42,42.5,43,44,44.5,45,46],cm:[24.1,24.4,24.8,25.1,25.4,25.7,26.0,26.4,26.7,27.1,27.4,27.7,28.0]},
+      kids:{uk:[5,6,7,8,9,10,11,12,13,1,2,3,4,5,6,7],us:[6,7,8,9,10,11,12,13,1,2,3,4,5,6,7,8],eu:[21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36],cm:[12.7,13.3,14.0,14.6,15.2,15.9,16.5,17.1,17.8,18.4,19.1,19.7,20.3,21.0,21.6,22.2]}
+    }[g];
+    var sys = (c.size_system || '').toUpperCase();
+    var maxSize = Math.max.apply(null, sizes);
+    if(!sys) sys = maxSize >= 35 ? 'EU' : 'UK';
+    var rows = '';
+    sizes.forEach(function(s){
+      var uk=s, us=s, eu=s, cm='';
+      if(sys === 'EU'){
+        var i = T.eu.indexOf(s); if(i<0){ i = T.eu.reduce(function(b,e,idx){ return Math.abs(e-s)<Math.abs(T.eu[b]-s)?idx:b; }, 0); }
+        uk=T.uk[i]; us=T.us[i]; eu=s; cm=T.cm[i];
+      } else {
+        var i = T.uk.indexOf(s); if(i<0){ i = T.uk.reduce(function(b,e,idx){ return Math.abs(e-s)<Math.abs(T.uk[b]-s)?idx:b; }, 0); }
+        uk=s; us=T.us[i]; eu=T.eu[i]; cm=T.cm[i];
+      }
+      rows += '<tr data-s="'+s+'" data-cm="'+cm+'"><td>'+uk+'</td><td>'+us+'</td><td>'+eu+'</td><td>'+(cm?cm+' cm':'—')+'</td></tr>';
+    });
+    return '<div class="desc-block"><h2>Size Chart</h2>' +
+      '<table class="size-table" id="sizeTable"><tr><th>' + (sys==='EU'?'EU (this product)':'UK (this product)') + '</th><th>US</th><th>EU</th><th>Foot Length</th></tr>' +
+      rows + '</table>' +
+      '<div class="size-calc"><span class="label">Find your size — enter foot length</span><div>' +
+        '<input type="number" id="footCm" placeholder="e.g. 26.0" min="10" max="32" step="0.5"><button type="button" onclick="window.__findSz()">Show My Size</button>' +
+      '</div><p id="sizeResult" style="margin-top:10px;font-size:.9rem;min-height:20px;"></p></div>' +
+      '<p class="size-note">Measure your foot heel-to-toe in cm. If between sizes or wide feet, size up. Converted sizes are approximate.</p>' +
+      '</div>';
+  }
+
   function contentHtml(p){
     var c = p.content || {};
     var h = '';
@@ -193,6 +239,7 @@
     }
     list('Key Features', c.features);
     list('Highlights', c.highlights);
+    h += sizeHtml(p);
     if(c.specifications && typeof c.specifications === 'object'){
       var rows = Object.keys(c.specifications).filter(function(k){ return c.specifications[k]; });
       if(rows.length){
@@ -212,6 +259,31 @@
     }
     return h;
   }
+
+  window.__findSz = function(){
+    var inp = document.getElementById('footCm');
+    var res = document.getElementById('sizeResult');
+    if(!inp || !res) return;
+    var cm = parseFloat(inp.value);
+    if(!cm || cm < 10 || cm > 32){ res.textContent = 'Please enter a foot length between 10 and 32 cm.'; return; }
+    var table = document.getElementById('sizeTable');
+    var best = null, bestDiff = 1e9;
+    if(table){
+      table.querySelectorAll('tr[data-cm]').forEach(function(tr){
+        tr.classList.remove('hl');
+        var c = parseFloat(tr.getAttribute('data-cm'));
+        if(!isNaN(c)){ var d = Math.abs(c - cm); if(d < bestDiff){ bestDiff = d; best = tr; } }
+      });
+    }
+    if(best){
+      best.classList.add('hl');
+      var uk = best.children[0].textContent, us = best.children[1].textContent, eu = best.children[2].textContent;
+      res.innerHTML = 'For a <strong>' + cm + ' cm</strong> foot: <strong>UK ' + uk + ' · US ' + us + ' · EU ' + eu + '</strong>. If between sizes or wide feet, size up.';
+      if(best.scrollIntoView) best.scrollIntoView({block:'nearest'});
+    } else {
+      res.textContent = 'No size data available.';
+    }
+  };
 
   function findInStatic(){
     if(isNaN(wantedId)) return null;
