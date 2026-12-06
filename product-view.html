@@ -38,15 +38,26 @@
   .cta button, .cta a{ padding:14px; border:none; border-radius:999px; font-size:.88rem; text-transform:uppercase; letter-spacing:.03em; cursor:pointer; text-align:center; text-decoration:none; }
   .primary{ background:var(--green); color:#fff; }
   .secondary{ background:transparent; border:1.5px solid var(--ink) !important; color:var(--ink); }
-  .desc{ margin-top:24px; }
-  .desc h2{ font-family:var(--serif); font-size:1.1rem; margin-bottom:6px; }
-  .desc p{ color:rgba(26,26,24,.82); font-size:.95rem; }
-  .desc-block{ margin-top:20px; }
-  .desc-block h2{ font-family:var(--serif); font-size:1.1rem; margin-bottom:6px; }
-  .desc-block ul{ padding-left:20px; color:rgba(26,26,24,.82); font-size:.92rem; line-height:1.7; }
-  .faq-item{ border-bottom:1px solid var(--line); padding:10px 0; }
-  .faq-item summary{ cursor:pointer; font-weight:600; font-size:.92rem; }
-  .faq-item p{ margin-top:6px; color:rgba(26,26,24,.75); font-size:.88rem; }
+  .breadcrumb{ font-size:12px; color:rgba(26,26,24,.6); margin-bottom:16px; }
+  .breadcrumb a{ color:inherit; text-decoration:none; }
+  .breadcrumb a.cat{ color:var(--green); }
+  .breadcrumb a:hover{ text-decoration:underline; }
+  .rating-line{ font-size:.85rem; color:rgba(26,26,24,.65); margin:2px 0 10px; }
+  .rating-line .stars{ color:#d4a017; letter-spacing:1px; }
+  .desc{ max-width:720px; padding-bottom:6px; }
+  .desc h2{ font-size:1rem; text-transform:uppercase; letter-spacing:.08em; margin:24px 0 10px; }
+  .desc p{ margin-bottom:12px; color:rgba(26,26,24,.8); font-size:.95rem; }
+  .desc ul{ margin:0 0 12px 20px; color:rgba(26,26,24,.8); font-size:.95rem; line-height:1.7; }
+  .desc-block{ max-width:720px; }
+  .desc-block h2{ font-size:1rem; text-transform:uppercase; letter-spacing:.08em; margin:24px 0 10px; }
+  .desc-block p{ margin-bottom:12px; color:rgba(26,26,24,.8); font-size:.95rem; }
+  .desc-block ul{ margin:0 0 12px 20px; color:rgba(26,26,24,.8); font-size:.95rem; line-height:1.7; }
+  .faq-item{ border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+  .faq-item summary{ padding:14px 16px; font-weight:600; font-size:.92rem; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .faq-item summary::-webkit-details-marker{ display:none; }
+  .faq-item summary::after{ content:"+"; font-size:1.2rem; color:var(--green); flex-shrink:0; }
+  .faq-item[open] summary::after{ content:"–"; }
+  .faq-item p{ padding:0 16px 14px; margin:0; color:rgba(26,26,24,.8); font-size:.88rem; }
   .size-table{ width:100%; border-collapse:collapse; font-size:.85rem; margin-top:10px; }
   .size-table th,.size-table td{ border:1px solid var(--line); padding:8px 10px; text-align:center; }
   .size-table th{ background:rgba(26,26,24,.05); font-weight:600; }
@@ -55,6 +66,21 @@
   .size-calc input{ padding:10px; border:1px solid var(--line); border-radius:8px; font-size:.95rem; width:130px; }
   .size-calc button{ padding:10px 16px; border:none; border-radius:8px; background:var(--green); color:#fff; cursor:pointer; font-size:.85rem; margin-left:8px; }
   .size-note{ font-size:.8rem; color:rgba(26,26,24,.6); margin-top:8px; }
+  .reviews{ max-width:720px; margin-top:30px; border-top:1px solid var(--line); padding-top:20px; }
+  .reviews h2{ font-size:1rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:12px; }
+  .rev-summary .rev-avg{ font-size:1.4rem; color:#d4a017; letter-spacing:2px; }
+  .rev-summary p{ color:#666; margin-top:4px; font-size:.9rem; }
+  .rev-item{ border-bottom:1px solid #eee; padding:12px 0; }
+  .rev-item .stars{ color:#d4a017; }
+  .rev-item .meta{ margin:4px 0; }
+  .rev-item .meta strong{ font-size:.95rem; }
+  .rev-item .meta span{ color:#999; font-size:.75rem; margin-left:6px; }
+  .rev-item .text{ color:#444; font-size:.9rem; }
+  .rev-form{ margin-top:20px; padding:16px; border:1px solid var(--line); border-radius:10px; }
+  .rev-form h3{ font-size:1rem; margin-bottom:8px; }
+  .rev-form select,.rev-form input,.rev-form textarea{ width:100%; padding:9px; border:1px solid #ccc; border-radius:8px; margin-bottom:8px; font-family:inherit; font-size:.9rem; }
+  .rev-form textarea{ min-height:70px; }
+  .rev-form button{ padding:10px 16px; border:none; border-radius:8px; background:var(--green); color:#fff; cursor:pointer; font-size:.85rem; }
   .empty{ text-align:center; padding:60px 0; color:rgba(26,26,24,.6); }
   @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
 </style>
@@ -153,13 +179,22 @@
       var sz = sizes.map(function(s){
         return '<button class="' + (s===selectedSize?'active':'') + '" data-size="' + s + '">' + s + '</button>';
       }).join('');
+
+      var cat = catInfo(product);
+      var ratingLine = '';
+      if(product.rating){
+        ratingLine = '<div class="rating-line"><span class="stars">' + starStr(product.rating) + '</span> ' + product.rating + (product.ratingCount ? ' (' + product.ratingCount + ' reviews)' : '') + '</div>';
+      }
+
       wrap.innerHTML =
+        '<div class="breadcrumb"><a href="index">Home</a> &rsaquo; <a class="cat" href="' + cat.url + '">' + esc(cat.label) + '</a></div>' +
         '<div class="grid">' +
-          '<div><div class="photo"><img id="mainImg" src="' + v.images[ii] + '" alt="' + product.name + '"></div>' +
+          '<div><div class="photo"><img id="mainImg" src="' + v.images[ii] + '" alt="' + esc(product.name) + '"></div>' +
             '<div class="thumbs">' + thumbs + '</div></div>' +
           '<div>' +
-            '<h1>' + product.name + '</h1>' +
+            '<h1>' + esc(product.name) + '</h1>' +
             '<div class="brand">' + (product.brand || 'M Ashraf Shoes') + '</div>' +
+            ratingLine +
             '<span class="stock ' + (out?'off':'') + '">' + (out ? 'Out of Stock' : 'In Stock') + '</span>' +
             '<div class="price">Rs. ' + Number(product.price).toLocaleString() + (product.oldPrice ? '<span class="old">Rs. ' + Number(product.oldPrice).toLocaleString() + '</span>' : '') + '</div>' +
             '<div class="section"><span class="label">Color — ' + v.color + '</span><div class="swatches">' + sw + '</div></div>' +
@@ -168,10 +203,11 @@
               '<button class="primary" id="addBtn"' + (out?' disabled style="opacity:.5;cursor:not-allowed;"':'') + '>Add to Cart</button>' +
               '<button class="secondary" id="buyBtn"' + (out?' disabled style="opacity:.5;cursor:not-allowed;"':'') + '>Buy Now</button>' +
             '</div>' +
-            (product.description ? '<div class="desc"><h2>Details</h2><p>' + esc(product.description).replace(/\n/g,'<br>') + '</p></div>' : '') +
-            contentHtml(product) +
           '</div>' +
-        '</div>';
+        '</div>' +
+        '<div class="desc">' + descHtml(product) + '</div>' +
+        contentHtml(product) +
+        reviewsHtml(product);
 
       wrap.querySelectorAll('.swatch').forEach(function(b){ b.onclick = function(){ vi = +b.dataset.i; ii = 0; render(); }; });
       wrap.querySelectorAll('.sizes button').forEach(function(b){ b.onclick = function(){ selectedSize = parseFloat(b.dataset.size); render(); }; });
@@ -186,11 +222,100 @@
       var buyBtn = document.getElementById('buyBtn');
       if(addBtn) addBtn.onclick = function(){ add(); addBtn.textContent = 'Added'; setTimeout(function(){ addBtn.textContent='Add to Cart'; }, 1200); };
       if(buyBtn) buyBtn.onclick = function(){ add(); window.location.href = 'checkout'; };
+      initReviews(product);
     }
     render();
   }
 
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function starStr(r){
+    r = Math.round(Number(r) || 0);
+    if(r < 0) r = 0; if(r > 5) r = 5;
+    var s = '';
+    for(var i=0;i<5;i++) s += (i < r ? '★' : '☆');
+    return s;
+  }
+
+  function catInfo(p){
+    var c = (p.category || '').toLowerCase();
+    var spec = (p.content && p.content.specifications) || {};
+    var sub = (spec.subcategory || '').toLowerCase();
+    if(/kid|girl|boy|teen|child/.test(c)) return { url:'kids-khussa-online-pakistan', label:'Kids' };
+    if(/women|ladies|lady|bridal/.test(c)){
+      if(/bridal|wedding|party/.test(sub)) return { url:'bridal-and-wedding-shoes-online', label:'Women — Bridal & Party' };
+      if(/khussa/.test(sub)) return { url:'ladies-khussa-online-pakistan', label:'Women — Khussa' };
+      return { url:'bridal-and-wedding-shoes-online', label:'Women' };
+    }
+    if(/loafer/.test(sub)) return { url:'mens-loafers-online-pakistan', label:'Men — Loafers' };
+    return { url:'mens-chappal-and-sandals-online', label:'Men — Chappal & Sandals' };
+  }
+
+  function descHtml(p){
+    var text = (p.description || '').trim();
+    if(!text) return '';
+    var parts = text.split(/\n\s*\n/).map(function(x){ return x.trim(); }).filter(Boolean);
+    var html = '<h2>Product Details</h2>';
+    parts.forEach(function(par){
+      var lines = par.split(/\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+      var isHead = lines.length === 1 && lines[0].length <= 70 && /^[A-Z0-9 ,'&—\-()]+$/.test(lines[0]) && !/[.]$/.test(lines[0]);
+      if(isHead){ html += '<h2>' + esc(lines[0]) + '</h2>'; }
+      else { html += '<p>' + lines.map(esc).join('<br>') + '</p>'; }
+    });
+    return html;
+  }
+
+  function reviewsHtml(p){
+    var pid = p.id;
+    return '<div class="reviews" data-pid="' + pid + '">' +
+      '<h2>Customer Reviews</h2>' +
+      '<div class="rev-summary" id="revSummary"></div>' +
+      '<div id="revList"></div>' +
+      '<div class="rev-form">' +
+        '<h3>Write a Review</h3>' +
+        '<select id="revStar"><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option></select>' +
+        '<textarea id="revText" placeholder="Share your experience with this product..."></textarea>' +
+        '<input type="text" id="revName" placeholder="Your name">' +
+        '<button type="button" id="revSubmit">Submit Review</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function initReviews(p){
+    var store = {};
+    try{ store = JSON.parse(localStorage.getItem('mashraf_reviews') || '{}'); }catch(e){ store = {}; }
+    var summary = document.getElementById('revSummary');
+    var list = document.getElementById('revList');
+    if(!summary || !list) return;
+    function render(){
+      var r = store[String(p.id)] || [];
+      var rt = Number(p.rating) || 4.5, rc = Number(p.ratingCount) || 0;
+      var total = rc + r.length;
+      var sum = rt * rc + r.reduce(function(a,x){ return a + (Number(x.stars)||0); }, 0);
+      var avg = total ? (sum / total).toFixed(1) : '4.5';
+      summary.innerHTML = '<div class="rev-avg">' + starStr(avg) + '</div><p><strong>' + avg + '</strong> out of 5 — based on ' + total + ' reviews</p>';
+      var items = r.slice().reverse().map(function(x){
+        return '<div class="rev-item"><div class="stars">' + starStr(x.stars) + '</div>' +
+          '<div class="meta"><strong>' + esc(x.name) + '</strong><span>' + esc(x.date) + '</span></div>' +
+          '<div class="text">' + esc(x.text) + '</div></div>';
+      }).join('');
+      list.innerHTML = items || '<p style="color:#999;font-size:.85rem;">No written reviews yet — be the first to share your experience.</p>';
+    }
+    var btn = document.getElementById('revSubmit');
+    if(btn) btn.onclick = function(){
+      var s = parseInt(document.getElementById('revStar').value, 10) || 5;
+      var t = document.getElementById('revText').value.trim();
+      var n = document.getElementById('revName').value.trim() || 'Verified Customer';
+      if(!t){ alert('Please write a short review before submitting.'); return; }
+      var k = String(p.id);
+      if(!store[k]) store[k] = [];
+      store[k].push({ stars:s, text:t, name:n, date:new Date().toLocaleDateString() });
+      try{ localStorage.setItem('mashraf_reviews', JSON.stringify(store)); }catch(e){}
+      document.getElementById('revText').value = ''; document.getElementById('revName').value = '';
+      render();
+    };
+    render();
+  }
 
   function sizeHtml(p){
     var c = p.content || {};
