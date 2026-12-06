@@ -573,6 +573,38 @@
     var desc = j.description || j.short_description || '';
     var material = j.material || '';
 
+    var content = {
+      short_description: j.short_description || null,
+      features: j.features || [],
+      highlights: j.highlights || [],
+      specifications: j.specifications || {
+        closure_type: j.closure_type || null,
+        toe_style: j.toe_style || null,
+        heel_style: j.heel_style || null,
+        condition: j.condition || null,
+        gender: j.gender || null,
+        age_group: j.age_group || null,
+        subcategory: j.subcategory || null,
+        sku: j.sku || null
+      },
+      occasions: j.occasions || [],
+      styling_recommendations: j.styling_recommendations || null,
+      care_instructions: j.care_instructions || null,
+      delivery_information: j.delivery_information || null,
+      faqs: j.faqs || [],
+      size_chart: j.size_chart || [],
+      size_system: j.size_system || null,
+      tags: (seo.tags || []),
+      urdu_keywords: (seo.urdu_keywords || []),
+      long_tail_keywords: (seo.long_tail_keywords || []),
+      commercial_keywords: (seo.commercial_keywords || []),
+      target_cities: (seo.target_cities || []),
+      internal_links: (seo.internal_links || []),
+      primary_keyword: seo.primary_keyword || null,
+      image_metadata: j.image_metadata || [],
+      social: j.social || {}
+    };
+
     var id = (window.products || []).reduce(function(m, p){ return Math.max(m, p.id); }, 0) + 1;
     return {
       id: id,
@@ -592,6 +624,7 @@
       whatsappNumber: '923165856079',
       variants: [{ color: color, images: urls, sizes: sizes }],
       stockQty: stockQty,
+      content: content,
       inStock: sizes.length > 0
     };
   }

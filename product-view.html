@@ -41,6 +41,12 @@
   .desc{ margin-top:24px; }
   .desc h2{ font-family:var(--serif); font-size:1.1rem; margin-bottom:6px; }
   .desc p{ color:rgba(26,26,24,.82); font-size:.95rem; }
+  .desc-block{ margin-top:20px; }
+  .desc-block h2{ font-family:var(--serif); font-size:1.1rem; margin-bottom:6px; }
+  .desc-block ul{ padding-left:20px; color:rgba(26,26,24,.82); font-size:.92rem; line-height:1.7; }
+  .faq-item{ border-bottom:1px solid var(--line); padding:10px 0; }
+  .faq-item summary{ cursor:pointer; font-weight:600; font-size:.92rem; }
+  .faq-item p{ margin-top:6px; color:rgba(26,26,24,.75); font-size:.88rem; }
   .empty{ text-align:center; padding:60px 0; color:rgba(26,26,24,.6); }
   @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
 </style>
@@ -79,8 +85,9 @@
     if(p.seoKeywords && p.seoKeywords.length){
       setMeta('name', 'keywords', p.seoKeywords.join(', '));
     }
-    setMeta('property', 'og:title', p.ogTitle || title);
-    setMeta('property', 'og:description', p.ogDescription || desc);
+    var social = (p.content && p.content.social) || {};
+    setMeta('property', 'og:title', social.og_title || title);
+    setMeta('property', 'og:description', social.og_description || desc);
     setMeta('property', 'og:type', 'product');
     var img = p.variants && p.variants[0] && p.variants[0].images && p.variants[0].images[0];
     if(img){ setMeta('property', 'og:image', img); }
@@ -105,7 +112,17 @@
         url: 'https://mashrafshoes.store/product-view?id=' + p.id
       }
     };
+    var c = p.content || {};
+    if(c.faqs && c.faqs.length){
+      data['@graph']=[data];
+    }
     ld.textContent = JSON.stringify(data);
+
+    var faqLd=document.getElementById('faqLd');
+    if(c.faqs && c.faqs.length){
+      if(!faqLd){ faqLd=document.createElement('script'); faqLd.type='application/ld+json'; faqLd.id='faqLd'; document.head.appendChild(faqLd); }
+      faqLd.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage','mainEntity':c.faqs.map(function(f){return {'@type':'Question','name':f.question||f.q,'acceptedAnswer':{'@type':'Answer','text':f.answer||f.a}};})});
+    }
   }
 
   function show(product){
@@ -146,7 +163,8 @@
               '<button class="primary" id="addBtn"' + (out?' disabled style="opacity:.5;cursor:not-allowed;"':'') + '>Add to Cart</button>' +
               '<button class="secondary" id="buyBtn"' + (out?' disabled style="opacity:.5;cursor:not-allowed;"':'') + '>Buy Now</button>' +
             '</div>' +
-            (product.description ? '<div class="desc"><h2>Details</h2><p>' + product.description + '</p></div>' : '') +
+            (product.description ? '<div class="desc"><h2>Details</h2><p>' + esc(product.description).replace(/\n/g,'<br>') + '</p></div>' : '') +
+            contentHtml(product) +
           '</div>' +
         '</div>';
 
@@ -165,6 +183,37 @@
       if(buyBtn) buyBtn.onclick = function(){ add(); window.location.href = 'checkout'; };
     }
     render();
+  }
+
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function contentHtml(p){
+    var c = p.content || {};
+    var h = '';
+    function list(title, arr){
+      if(!arr || !arr.length) return '';
+      h += '<div class="desc-block"><h2>' + title + '</h2><ul>' + arr.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    list('Key Features', c.features);
+    list('Highlights', c.highlights);
+    if(c.specifications && typeof c.specifications === 'object'){
+      var rows = Object.keys(c.specifications).filter(function(k){ return c.specifications[k]; });
+      if(rows.length){
+        h += '<div class="desc-block"><h2>Specifications</h2><ul>' + rows.map(function(k){
+          var label = k.replace(/_/g,' ').replace(/\b\w/g, function(m){ return m.toUpperCase(); });
+          return '<li><strong>' + esc(label) + ':</strong> ' + esc(c.specifications[k]) + '</li>';
+        }).join('') + '</ul></div>';
+      }
+    }
+    if(c.styling_recommendations) h += '<div class="desc-block"><h2>Styling</h2><p>' + esc(c.styling_recommendations) + '</p></div>';
+    if(c.care_instructions) h += '<div class="desc-block"><h2>Care</h2><p>' + esc(c.care_instructions) + '</p></div>';
+    if(c.delivery_information) h += '<div class="desc-block"><h2>Delivery</h2><p>' + esc(c.delivery_information) + '</p></div>';
+    if(c.faqs && c.faqs.length){
+      h += '<div class="desc-block"><h2>Frequently Asked Questions</h2>' + c.faqs.map(function(f){
+        return '<details class="faq-item"><summary>' + esc(f.question||f.q) + '</summary><p>' + esc(f.answer||f.a) + '</p></details>';
+      }).join('') + '</div>';
+    }
+    return h;
   }
 
   function findInStatic(){

@@ -207,7 +207,8 @@
       seoKeywords: row.seo_keywords || [],
       variants: cleanVariants,
       inStock: row.in_stock === false ? false : true,
-      stockQty: row.stock_qty || {}
+      stockQty: row.stock_qty || {},
+      content: row.content || {}
     };
   }
 
