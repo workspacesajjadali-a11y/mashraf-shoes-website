@@ -81,12 +81,13 @@
   .pill-off{ background:#fbe7e5; color:#B3261E; }
 
   /* Stock detail modal */
-  .stock-modal{ background:#fff; border-radius:14px; max-width:900px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,.28); overflow:hidden; }
+  .stock-modal{ background:#fff; border-radius:14px; max-width:900px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,.28); overflow:hidden; max-height:92vh; display:flex; flex-direction:column; }
   .stock-modal .sm-head{ display:flex; justify-content:space-between; align-items:flex-start; padding:18px 20px 0; }
   .stock-modal .sm-close{ background:#f0f1ef; border:none; width:34px; height:34px; border-radius:50%; font-size:1.1rem; line-height:1; cursor:pointer; }
-  .sm-body{ display:grid; grid-template-columns:320px 1fr; gap:20px; padding:14px 20px 20px; }
+  .sm-body{ display:grid; grid-template-columns:300px 1fr; gap:20px; padding:14px 20px 20px; overflow-y:auto; overflow-x:hidden; min-height:0; }
   .sm-image{ width:100%; aspect-ratio:1/1; border-radius:12px; overflow:hidden; background:#f0f1ef; display:flex; align-items:center; justify-content:center; }
   .sm-image img{ width:100%; height:100%; object-fit:cover; }
+  .sm-info{ min-width:0; }
   .sm-info h2{ font-size:1.15rem; margin-bottom:3px; }
   .sm-info .sm-price{ color:#1B5E43; font-weight:700; font-size:1rem; margin-bottom:14px; }
   .sm-label{ font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#888; margin:14px 0 7px; }
@@ -98,17 +99,17 @@
   .size-chip .q{ display:block; font-size:.62rem; font-weight:600; opacity:.85; margin-top:2px; }
   .size-chip.off{ border-color:#f0c9c5; background:#fbe7e5; color:#B3261E; }
   .size-chip small{ display:block; font-size:.6rem; font-weight:600; margin-top:2px; }
-  .size-row{ display:flex; align-items:center; gap:10px; background:#eef6f1; border:1.5px solid #cfe8da; border-radius:10px; padding:7px 10px; }
+  .size-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:#eef6f1; border:1.5px solid #cfe8da; border-radius:10px; padding:7px 10px; }
   .size-row.low{ background:#fdf6e6; border-color:#f0dca8; }
   .size-row.off{ background:#fbe7e5; border-color:#f0c9c5; }
   .sr-size{ min-width:42px; font-weight:700; font-size:1rem; color:#171614; }
   .sr-btn{ width:34px; height:34px; border-radius:8px; border:1px solid #cbd3ce; background:#fff; font-size:1.15rem; line-height:1; cursor:pointer; font-weight:700; }
-  .sr-qty{ width:60px; text-align:center; padding:7px 4px; border:1px solid #ccc; border-radius:8px; font-size:.95rem; font-weight:700; }
-  .sr-state{ margin-left:auto; font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:20px; }
+  .sr-qty{ width:56px; text-align:center; padding:7px 4px; border:1px solid #ccc; border-radius:8px; font-size:.95rem; font-weight:700; }
+  .sr-state{ font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:20px; }
   .sr-state.on{ background:#e4f2eb; color:#1B5E43; }
   .sr-state.off{ background:#fbe7e5; color:#B3261E; }
-  .add-size{ display:flex; gap:8px; margin-top:12px; align-items:center; }
-  .sr-conv{ font-size:.68rem; color:#667; white-space:nowrap; margin-left:4px; }
+  .add-size{ display:flex; gap:8px; margin-top:12px; align-items:center; flex-wrap:wrap; }
+  .sr-conv{ font-size:.7rem; color:#4b5563; white-space:normal; flex-basis:100%; background:#f3f5f4; border-radius:6px; padding:4px 8px; margin:0; }
   .sm-actions{ display:flex; gap:10px; margin-top:18px; align-items:center; flex-wrap:wrap; }
   .sm-empty{ color:#888; font-size:.85rem; }
   /* SEO block */
@@ -970,21 +971,16 @@
     document.getElementById('sm_sizes').innerHTML = rows;
   }
 
-  /* UK / US / EU conversion. Stored size is treated as EU if >=35,
-     otherwise as UK. US differs for men vs women. Approximate. */
-  const WOMEN = {
-    eu:[35,36,37,38,39,40,41,42], uk:[2.5,3.5,4,5,6,6.5,7.5,8], us:[5,6,6.5,7.5,8.5,9,10,11]
-  };
-  const MEN = {
-    eu:[38,39,40,41,42,43,44,45,46], uk:[5,5.5,6,7,8,9,9.5,10.5,11.5], us:[6,6.5,7,8,9,10,10.5,11.5,12.5]
-  };
-  function nearest(arr, val){ let bi=0, bd=1e9; arr.forEach(function(a,i){ var d=Math.abs(a-val); if(d<bd){bd=d;bi=i;} }); return bi; }
+  /* Stored size is UK (women 2-10, men 5-11) unless >=35, which is EU.
+     US/EU conversions differ for men vs women. Approximate. */
+  const WOMEN = { uk:[2,3,4,5,6,7,8,9,10], us:[4.5,5.5,6.5,7.5,8.5,9.5,10.5,11.5,12.5], eu:[35,36,37,38,39,40,41,42,43] };
+  const MEN   = { uk:[5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11], us:[6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12], eu:[38,38.5,39,40,41,41.5,42,42.5,43,44,44.5,45,46] };
+  function nearest(arr, val){ let bi=0,bd=1e9; arr.forEach(function(a,i){var d=Math.abs(a-val);if(d<bd){bd=d;bi=i;}}); return bi; }
   function convertLabel(size, gender){
-    var t = gender==='men'?MEN:WOMEN;
-    var s = Number(size);
-    var i;
-    if(s>=35){ i = nearest(t.eu, s); return 'EU '+t.eu[i]+' · UK '+t.uk[i]+' · US '+t.us[i]; }
-    i = nearest(t.uk, s); return 'UK '+t.uk[i]+' · US '+t.us[i]+' · EU '+t.eu[i];
+    var t = gender==='men'?MEN:WOMEN, s=Number(size), i, uk;
+    if(s>=35){ i=nearest(t.eu,s); uk=t.uk[i]; }
+    else { i=nearest(t.uk,s); uk=t.uk[i]; }
+    return 'UK '+uk+' · US '+t.us[i]+' · EU '+t.eu[i];
   }
 
   function addSize(){
