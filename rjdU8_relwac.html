@@ -508,7 +508,9 @@
   }
 
   async function addFiles(fileList){
-    const files = Array.prototype.slice.call(fileList || []);
+    const files = Array.prototype.slice.call(fileList || [])
+      .filter(function(f){ return f.type && f.type.indexOf('image/') === 0; })
+      .sort(function(a,b){ return String(a.name).localeCompare(String(b.name), undefined, { numeric:true, sensitivity:'base' }); });
     for(const f of files){
       if(!f.type || f.type.indexOf('image/') !== 0) continue;
       const out = await compressImage(f, 1200, 0.82);

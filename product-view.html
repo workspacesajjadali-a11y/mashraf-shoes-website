@@ -113,9 +113,6 @@
       }
     };
     var c = p.content || {};
-    if(c.faqs && c.faqs.length){
-      data['@graph']=[data];
-    }
     ld.textContent = JSON.stringify(data);
 
     var faqLd=document.getElementById('faqLd');
