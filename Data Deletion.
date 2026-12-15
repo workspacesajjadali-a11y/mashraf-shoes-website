@@ -1,12 +1,22 @@
-# User Data Deletion
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Deletion | M Ashraf Shoes</title>
+</head>
+<body>
+<h1>User Data Deletion</h1>
 
-M Ashraf Shoes Marketing respects your privacy.
+<p>To revoke application access, remove M Ashraf Shoes Marketing from your Facebook Business Integrations settings.</p>
 
-To remove application access, open your Facebook Settings, navigate to Business Integrations, and remove M Ashraf Shoes Marketing.
+<p>To request deletion of your application data, email:</p>
 
-To request deletion of your retained application data, contact info.shoeashraf26@gmail.com with the subject "Data Deletion Request".
+<a href="mailto:info.shoeashraf26@gmail.com">
+info.shoeashraf26@gmail.com
+</a>
 
-We will verify your request and delete eligible data in accordance with applicable requirements. Never send passwords or access tokens.
+<p>We will verify your request and delete eligible data. Never send passwords or access tokens.</p>
 
-M Ashraf Shoes
-Taxila, Pakistan
+<p>M Ashraf Shoes — Taxila, Pakistan</p>
+</body>
+</html>
