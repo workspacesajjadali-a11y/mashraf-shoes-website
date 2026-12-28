@@ -33,6 +33,7 @@ html,body{background:transparent!important;overflow:hidden!important;min-height:
  <path d="M65 113q15 12 30 0-14 17-30 0Z" fill="#87472f" opacity=".45"/><path class="mouth-rest" d="M67 113q13 7 26 0" fill="none" stroke="#773f31" stroke-width="2.6" stroke-linecap="round"/><ellipse class="mouth-open" cx="80" cy="116" rx="10" ry="5" fill="#77342e"/><path d="M75 129q5 2 10 0" stroke="#c08065" fill="none" stroke-linecap="round"/>
  <rect x="31" y="168" width="93" height="24" rx="5" fill="#eaf0de" stroke="#c8d6bb"/><text x="77.5" y="178.1" text-anchor="middle" fill="#174c35" font-family="Arial,sans-serif" font-weight="800" font-size="11.2">M Ashraf</text><text x="77.5" y="188.3" text-anchor="middle" fill="#174c35" font-family="Arial,sans-serif" font-weight="800" font-size="10.5">Shoes</text></svg><div class="avatar-label">Haji · Shopkeeper</div></div>
 </aside><audio id="welcome-audio" preload="none"></audio>
+<script src="dialogue-bank.js"></script>
 <script>
 
 let PRODUCT_PHOTOS={};
@@ -88,7 +89,10 @@ function findMatches(prefs){
 }
 
 const WELCOME="اَلسّلامُ عَلَیکُم! کیا حال ہے آپ کا؟ ٹھیک ہیں؟ میرا نام حاجی ہے، ایم اشرف شوز کی طرف سے آپ کی خدمت میں حاضر ہوں۔ سنائیں کیا لینا پسند کریں گے آپ؟ کس کے لیے جوتے لے رہے ہیں؟";
-const PRODUCT_JOKES=['واہ جی واہ! یہ اسٹائل تو دیکھیں، خرچہ کرو گے تو چرچا ہوگا!','یہ والا تو سیدھا مریخ سے بنا کے لے آئے، ایلیئن نے بنایا ہے! مذاق کر رہا ہوں، جی۔','آپ کی پسند بڑی لاجواب ہے! یہ اسٹائل بھی دیکھ لیجیے۔'];
+const dialogue=window.MASHajiDialogue.createSession();
+function chooseDialogue(group,p=null,opts={}){return dialogue.pick(group,{lang,type:p?.type||state.type,...opts});}
+function playBank(item,token,onDone){if(!item||token!==playToken||!opened){if(onDone)onDone(false);return;}showReply(item.display);playText(item.spoken,item.audio,token,()=>{if(token===playToken&&opened&&onDone)onDone(true);});}
+function bankPrompt(group){const line=chooseDialogue(group);if(!line)return false;stopSpeech();const token=playToken;$('assist').setAttribute('data-awaiting','');playBank(line,token,()=>waitingForAnswer());return true;}
 const SALARY_JOKE='اگر ناراض نہ ہو تو ایک بات بولوں؟ یار، میرے مالک سے بولو میری سیلری بڑھا دے یار۔';
 let salarySaid=false,packingJokeSaid=false;
 const AUDIO_ASSETS={"gents-open":"gents-open.mp3","ladies-open":"ladies-open.mp3","kids-open":"kids-open.mp3","type-lead":"type-lead.mp3","type-question":"type-question.mp3","type-sneakers":"type-sneakers.mp3","type-loafers":"type-loafers.mp3","type-khussa":"type-khussa.mp3","type-chappal":"type-chappal.mp3","type-sandals":"type-sandals.mp3","type-slippers":"type-slippers.mp3","type-flats":"type-flats.mp3","size":"size.mp3","measure":"measure.mp3","kids-measure-result":"kids-measure-result.mp3","welcome-v5":"welcome-v5.mp3","no-match":"no-match.mp3","welcome":"welcome-v6.mp3","joke-0":"joke-0.mp3","joke-1":"joke-1.mp3","affordable":"affordable.mp3","packing-joke":"packing-joke.mp3","tea":"tea.mp3","joke-2":"joke-2.mp3","who-for":"who-for.mp3","tip-sandals":"tip-sandals.mp3","kids":"kids.mp3","tip-flats":"tip-flats.mp3","tip-sneakers":"tip-sneakers.mp3","women-maska":"women-maska.mp3","salary":"salary.mp3","kids-maska":"kids-maska.mp3","budget":"budget.mp3","tip-chappal":"tip-chappal.mp3","tip-slippers":"tip-slippers.mp3","adult-measure-result":"adult-measure-result.mp3","women":"women.mp3","men-maska":"men-maska.mp3","tip-loafers":"tip-loafers.mp3","color":"color.mp3","men":"men.mp3","tip-kids":"tip-kids.mp3","kids-maska-v5":"kids-maska-v5.mp3","tip-khussa":"tip-khussa.mp3","results":"results.mp3"};
@@ -124,7 +128,7 @@ function localVoice(text,token,onDone){
  const voices=window.speechSynthesis.getVoices().filter(v=>v.localService===true&&v.lang.toLowerCase().startsWith(prefix));
  const voice=voices.find(v=>/\bmale\b|\bali\b|\basad\b|\bfahad\b/i.test(v.name))||voices[0];
  if(!voice){$('status').textContent='No compatible local voice; read the exact product details.';speaking(false);if(onDone)onDone(false);return;}
- const utterance=new SpeechSynthesisUtterance(text);utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.98;
+ const utterance=new SpeechSynthesisUtterance(window.MASHajiDialogue.spokenText(text,lang));utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.98;
  utterance.onstart=()=>{if(token===playToken&&opened)speaking(true);};
  utterance.onend=()=>{if(token===playToken){speaking(false);if(onDone)onDone(true);}};
  utterance.onerror=()=>{if(token===playToken){speaking(false);$('status').textContent='Speech playback unavailable; use text.';if(onDone)onDone(false);}};
@@ -143,12 +147,12 @@ function playText(text,clip,token,onDone){
 function waitingForAnswer(){if(opened&&stage!=='intro'&&stage!=='intro-paused'&&stage!=='ended'&&!listening){$('status').textContent='Waiting for your answer · choose, speak or type.';$('assist').setAttribute('data-awaiting',stage);}}
 function announce(text,key=null){if(!opened)return;stopSpeech();const token=playToken;$('assist').setAttribute('data-awaiting','');playText(text,AUDIO_ASSETS[key],token,()=>{if(token===playToken)waitingForAnswer();});}
 function showReply(text,key=null){$('bubble').textContent=text;$('bubble').dir=/[\u0600-\u06ff]/.test(text)?'rtl':'auto';lastReply=text;lastClip=key;}
-function say(key){const text=short[lang][key]||short[lang].ask;showReply(text,key==='match'?'results':key==='none'?'no-match':key);announce(text,lastClip);}
+function say(key){const group={size:'size',color:'color',hello:'greeting',reset:'greeting'}[key];if(group&&bankPrompt(group))return;const text=short[lang][key]||short[lang].ask;showReply(text,key==='match'?'results':key==='none'?'no-match':key);announce(text,lastClip);}
 function label(s){return lang==='ur'?({men:'مردوں کے لیے',women:'خواتین',kids:'بچے'}[s]||s):lang==='roman'?({men:'Gents',women:'Ladies',kids:'Bachay'}[s]||s):({men:'Men',women:'Women',kids:'Kids'}[s]||s);}
 function rawChip(txt,handler){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=txt;b.addEventListener('click',handler);return b;}
 const TYPE_LABELS={sneakers:'اسنیکرز',loafers:'لوفرز',khussa:'کھسے',chappal:'چپل',sandals:'سینڈلز',slippers:'سلیپرز',flats:'فلیٹس'};
 function showAffordable(){stopSpeech();const list=findMatches({...state,productId:undefined,budget:undefined});if(!list.length){say('none');return;}delete state.productId;state.budget=list[0].price;const cheap=findMatches(state);stage=state.size===undefined?'size':'result';setSequence(cheap);speakSelected(stage==='size'?'size':'match');choices();}
-function askBudget(){showReply(lang==='ur'?'آپ کتنے روپے تک خریدنا چاہیں گے؟':'What is your budget in PKR?','budget');announce(lastReply,'budget');$('form').hidden=false;$('input').focus();}
+function askBudget(){if(!bankPrompt('budget')){showReply(lang==='ur'?'آپ کتنے روپے تک خریدنا چاہیں گے؟':'What is your budget in PKR?','budget');announce(lastReply,'budget');}$('form').hidden=false;$('input').focus();}
 function choices(){
  const box=$('chips');box.replaceChildren();
  if(stage==='ended'){box.append(rawChip(lang==='ur'?'نیا انتخاب':'Start over',resetFlow));return;}
@@ -176,14 +180,14 @@ function choices(){
  }
  box.append(rawChip(lang==='ur'?'رنگ بدلیں':'Change color',()=>{stage='color';say('color');choices()}));
  box.append(rawChip(lang==='ur'?'سائز بدلیں':'Change size',()=>{stage='size';say('size');choices()}));
- box.append(rawChip(lang==='ur'?'بجٹ بتائیں':'Set budget',()=>{showReply(lang==='ur'?'آپ کتنے روپے تک خریدنا چاہیں گے؟':'What is your budget in PKR?','budget');announce(lastReply,'budget');$('form').hidden=false;$('input').focus();}));
+ box.append(rawChip(lang==='ur'?'بجٹ بتائیں':'Set budget',askBudget));
  box.append(rawChip(lang==='ur'?'نیا انتخاب':'Start over',resetFlow));
  box.append(rawChip(lang==='ur'?'بات ختم':'Finish chat',finishConversation));
 }
 function allVariantProduct(p){return CATALOG.find(x=>x.id===p.id)||p;}
 function knownColorText(p){const full=allVariantProduct(p),colors=full.variants.map(v=>v.color).join(', ');return full.complete?full.variants.length+' listed colors: '+colors:full.variants.length+' known color(s): '+colors+' · total unknown';}
 function narration(p){const full=allVariantProduct(p),pPrice=p.price.toString(),colors=full.variants.map(v=>v.color).join(', ');if(lang==='ur')return p.title+'۔ درج قیمت '+pPrice+' روپے۔ '+full.variants.length+(full.complete?' درج رنگ: ':' معلوم رنگ: ')+colors+'۔ اصل اسٹاک اور سائز ویب سائٹ پر تصدیق کریں۔';if(lang==='roman')return p.title+'. Listed qeemat '+pPrice+' rupay. '+full.variants.length+' '+(full.complete?'listed colors':'known colors')+': '+colors+'. Live stock aur size confirm karein.';return p.title+'. Listed price '+pPrice+' rupees. '+knownColorText(p)+'. Check live size and stock.';}
-function productNarrate(p,token,onDone){const current=allVariantProduct(p),fp=AUDIO_FINGERPRINTS[p.id],colors=current.variants.map(v=>v.color).sort();const clip=fp&&fp[0]===current.title&&fp[1]===current.price&&JSON.stringify(fp[2])===JSON.stringify(colors)?PRODUCT_AUDIO[p.id]:null;playText(narration(p),clip,token,ok=>{if(!ok||token!==playToken||!opened){if(onDone)onDone(false);return;}const j=(p.id-1)%PRODUCT_JOKES.length;if(stage==='intro'||!heardProducts.has(p.id)){showReply(PRODUCT_JOKES[j],'joke-'+j);playText(PRODUCT_JOKES[j],AUDIO_ASSETS['joke-'+j],token,ok=>{if(j===1&&ok&&token===playToken&&opened){const t='اگر سستا چاہیے تو سستا بھی مل جائے گا، کوئی مشکل نہیں ہے۔';showReply(t,'affordable');playText(t,AUDIO_ASSETS.affordable,token,onDone);}else if(onDone)onDone(ok);});}else if(onDone)onDone(true);});}
+function productNarrate(p,token,onDone){const current=allVariantProduct(p),fp=AUDIO_FINGERPRINTS[p.id],colors=current.variants.map(v=>v.color).sort();const clip=fp&&fp[0]===current.title&&fp[1]===current.price&&JSON.stringify(fp[2])===JSON.stringify(colors)?PRODUCT_AUDIO[p.id]:null;playText(narration(p),clip,token,ok=>{if(!ok||token!==playToken||!opened){if(onDone)onDone(false);return;}const line=(stage==='intro'||!heardProducts.has(p.id))?chooseDialogue('product',p):null;if(line)playBank(line,token,onDone);else if(onDone)onDone(true);});}
 function styleTip(p){
  const type=p.type,color=String(p.variants[0]?.color||'').toLowerCase();
  const ur={
@@ -204,16 +208,16 @@ function detailNarration(p){
  return p.title+'۔ درج قیمت '+p.price+' روپے۔ آپ کی پسند سے ملتے درج رنگ: '+colors+'۔ '+(sizes.length?'درج سائز '+sizes.join('، ')+'۔':'سائز کی تصدیق اصل صفحے سے کریں۔');
 }
 function playSteps(steps,onDone){stopSpeech();const token=playToken;let i=0;$('assist').setAttribute('data-awaiting','');
- function next(){if(token!==playToken||!opened)return;if(i>=steps.length){if(onDone)onDone();waitingForAnswer();return;}const step=steps[i++];if(step.product){productNarrate(step.product,token,ok=>{if(ok)heardProducts.add(step.product.id);next();});}else playText(step.text,AUDIO_ASSETS[step.key],token,()=>next());}next();}
+ function next(){if(token!==playToken||!opened)return;if(i>=steps.length){if(onDone)onDone();waitingForAnswer();return;}const step=steps[i++];if(step.product){productNarrate(step.product,token,ok=>{if(ok)heardProducts.add(step.product.id);next();});}else if(step.bank)playBank(step.bank,token,()=>next());else{if(step.finalPrompt)showReply(step.text,step.key);playText(step.text,AUDIO_ASSETS[step.key],token,()=>next());}}next();}
 function speakSelected(nextQuestion=null){
  if(!sequence.length){if(nextQuestion)say(nextQuestion);return;}
  const p=sequence[seqIndex],tip=styleTip(p),steps=[];
  if(!heardProducts.has(p.id))steps.push({product:p});else steps.push({text:detailNarration(p),key:null});
  // New matching details/style only, not a second full catalog list.
  if(!styledProducts.has(p.id)){styledProducts.add(p.id);steps.push(tip);}
- if(!maskaDone.has(p.category)&&(maska[lang][p.category]||p.category==='kids')){maskaDone.add(p.category);steps.push({text:maska[lang][p.category]||'ہمارے ننھے مہمان کے لیے یہ رنگ بہت پیارا لگ سکتا ہے۔ فٹ ضرور دیکھ لیجیے گا۔',key:p.category==='kids'?'kids-maska-v5':p.category+'-maska'});}
- if(stage==='result'&&!packingJokeSaid){packingJokeSaid=true;steps.push({text:'جلدی بتاؤ بھائی، ڈبہ پیک کرنا ہے، اگلا کسٹمر آ رہا ہے! مذاق کر رہا ہوں، آپ آرام سے دیکھیں۔',key:'packing-joke'});}
- if(nextQuestion){const text=short[lang][nextQuestion];showReply(text,nextQuestion==='match'?'results':nextQuestion);steps.push({text,key:nextQuestion==='match'?'results':nextQuestion});}
+ if(!maskaDone.has(p.category)){maskaDone.add(p.category);const line=chooseDialogue(p.category,p);if(line)steps.push({bank:line});}
+ if(stage==='result'&&!packingJokeSaid){packingJokeSaid=true;const line=chooseDialogue('product',p);if(line)steps.push({bank:line});}
+ if(nextQuestion){const line=nextQuestion==='size'?chooseDialogue('size',p):null;if(line)steps.push({bank:line});else{const text=short[lang][nextQuestion];showReply(text,nextQuestion==='match'?'results':nextQuestion);steps.push({text,key:nextQuestion==='match'?'results':nextQuestion,finalPrompt:true});}}
  playSteps(steps);
 }
 function drawSequence(){
@@ -245,11 +249,11 @@ function resumeIntro(){
  }next();
 }
 function pauseIntro(){if(stage!=='intro')return;stopSpeech();stage='intro-paused';$('status').textContent='Paused. Resume, or skip to color.';choices();}
-function endIntro(voice){stopSpeech();stage='color';seqIndex=0;drawSequence();const text=short[lang][state.category]||short[lang].color;showReply(text,state.category);choices();$('status').textContent='Choose a color or type your preference.';if(voice)announce(text,state.category);else waitingForAnswer();}
+function endIntro(voice){stopSpeech();stage='color';seqIndex=0;drawSequence();const text=short[lang][state.category]||short[lang].color;showReply(text,state.category);choices();$('status').textContent='Choose a color or type your preference.';if(voice){if(!bankPrompt('color'))announce(text,state.category);}else waitingForAnswer();}
 function chooseProduct(p){if(stage==='intro'||stage==='intro-paused')return;stopSpeech();state.productId=p.id;state.type=p.type;setSequence(findMatches(state));if(!state.color){stage='color';drawSequence();say('color');choices();}else if(state.size===undefined){stage='size';drawSequence();speakSelected('size');choices();}else{stage='result';drawSequence();speakSelected('match');choices();}}
 function setSequence(list){sequence=list;seqIndex=0;drawSequence();}
 function directStore(){const a=document.createElement('a');a.className='chip';a.href='https://mashrafshoes.store/';a.target='_blank';a.rel='noopener';a.textContent=lang==='ur'?'اصل ویب سائٹ ↗':'Browse store ↗';$('results').append(a);}
-function finishConversation(){stopSpeech();if(salarySaid){showReply(short[lang].thanks);announce(lastReply,null);return;}salarySaid=true;const tea='یار، چائے پی کے جاؤ۔ چائے ضروری ہے!';showReply(tea,'tea');stage='ended';choices();const token=playToken;playText(tea,AUDIO_ASSETS.tea,token,()=>{if(token!==playToken||!opened)return;showReply(SALARY_JOKE,'salary');playText(SALARY_JOKE,AUDIO_ASSETS.salary,token);});}
+function finishConversation(){stopSpeech();stage='ended';choices();const token=playToken;const line=chooseDialogue('closing',null,{excludeIds:['closing-03']});function salaryBeat(){if(token!==playToken||!opened)return;const salary=chooseDialogue('closing',null,{onlyId:'closing-03'});if(salary)playBank(salary,token,()=>{});}if(line){playBank(line,token,salaryBeat);return;}const salary=chooseDialogue('closing',null,{onlyId:'closing-03'});if(salary){playBank(salary,token,()=>{});return;}showReply(short[lang].thanks);announce(lastReply,null);}
 function chooseCategory(c,enumerate=true){if(!CATALOG.length){showReply('موجودہ کیٹلاگ دستیاب نہیں۔ اصل شاپ پر دیکھیں۔');directStore();return;}stopSpeech();state={category:c};lastSizeEstimate=null;heardProducts=new Set();styledProducts=new Set();maskaDone=new Set();introIndex=0;stage=enumerate?'intro':'color';$('last-query').hidden=false;$('last-query').textContent=label(c);
  setSequence(CATALOG.filter(p=>p.category===c));if(enumerate){if(!categoryOpened){categoryOpened=true;const key={men:'gents-open',women:'ladies-open',kids:'kids-open'}[c];showReply({"gents-open": "مردوں کے لیے اچھی ورائٹی ہے یار ہمارے پاس۔ رکو، میں ڈبے نکال کے لاتا ہوں۔ ارے یار، ایک تو یہ چھوٹو بھی نا، پتا نہیں کہاں کہاں گھسا دیتا ہے چیزیں۔ خیر، پہلے یہ دیکھیں۔", "ladies-open": "خواتین کے لیے بہت پیاری ورائٹی ہے۔ رکیے، میں ڈبے نکال کے لاتا ہوں۔ ارے یار، ایک تو یہ چھوٹو بھی نا، پتا نہیں کہاں کہاں گھسا دیتا ہے چیزیں۔ خیر، پہلے یہ دیکھیں۔", "kids-open": "بچوں کے لیے بھی بڑی پیاری ورائٹی ہے۔ رکیے، میں ڈبے نکال کے لاتا ہوں۔ ارے یار، ایک تو یہ چھوٹو بھی نا، پتا نہیں کہاں کہاں گھسا دیتا ہے چیزیں۔ خیر، پہلے یہ دیکھیں۔"}[key],key);choices();const token=playToken;playText(lastReply,AUDIO_ASSETS[key],token,()=>{if(token===playToken&&opened&&stage==='intro')resumeIntro();});}else resumeIntro();}else{showReply(short[lang][c],c);choices();}}
 function chooseColor(color){stopSpeech();if(!state.category){stage='category';choices();return;}if(color){state.color=color.toLowerCase();}else delete state.color;
@@ -266,7 +270,7 @@ function measure(cm){const est=findSizeEstimate(state.category,cm);lastSizeEstim
  showReply(reply,null);$('results').replaceChildren();const guide=document.createElement('a');guide.href=SIZE_GUIDE_URL;guide.target='_blank';guide.rel='noopener';guide.className='chip';guide.textContent='Store size guide ↗';$('results').append(guide);const note=document.createElement('p');note.className='result-note';note.textContent='Gender-specific source table estimate, not stock. The public general chart can differ.';$('results').append(note);
  if(state.category==='kids'&& !est.out)announce(reply,'kids-measure-result');else if(!est.out)announce(reply,'adult-measure-result');else announce(reply,null);
  stage='size';$('input').placeholder='Type a question…';choices();waitingForAnswer();}
-function resetFlow(){stopSpeech();salarySaid=false;packingJokeSaid=false;categoryOpened=false;heardProducts=new Set();styledProducts=new Set();maskaDone=new Set();introIndex=0;state={};stage='category';sequence=[];seqIndex=0;lastSizeEstimate=null;$('results').replaceChildren();$('last-query').hidden=true;showReply(WELCOME,'welcome');choices();announce(WELCOME,'welcome');}
+function resetFlow(){stopSpeech();salarySaid=false;packingJokeSaid=false;heardProducts=new Set();styledProducts=new Set();maskaDone=new Set();introIndex=0;state={};stage='category';sequence=[];seqIndex=0;lastSizeEstimate=null;$('results').replaceChildren();$('last-query').hidden=true;choices();if(!bankPrompt('greeting')){showReply(WELCOME,'welcome');announce(WELCOME,'welcome');}}
 function send(input){let value=String(input||'').trim().slice(0,250);if(!value)return;if(stage==='intro')pauseIntro();stopSpeech();$('input').value='';if(/[\u0600-\u06ff]/.test(value)){lang='ur';$('language').value='ur';}
  const q=normalizedText(value);
  const opt=q.match(/^(?:option|product|آئٹم|پروڈکٹ)\s+(\d{1,2})$/i);if(opt&&sequence[Number(opt[1])-1]){const p=sequence[Number(opt[1])-1];if(stage==='intro'||stage==='intro-paused'){endIntro(false);}chooseProduct(p);return;}
