@@ -37,10 +37,10 @@
   return out.sort((a,b)=>a.id-b.id);
  }
  const btn=document.createElement('button');btn.type='button';btn.className='mas-haji-launcher';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label','Talk to Haji, virtual shopkeeper');btn.textContent='Haji · Shopkeeper';document.body.append(btn);
- let frame=null,ready=false,last='',timer=null;
+ let frame=null,ready=false,last='',timer=null,playback=null;
  function update(){if(!frame||!ready)return;const state=window.__masHajiCatalogState||{status:'unavailable'};const payload={type:'mas-haji-catalog',status:state.status,products:project(window.products,state)};const key=JSON.stringify(payload);if(key===last)return;last=key;frame.contentWindow.postMessage(payload,origin);}
- function close(){if(frame){frame.remove();frame=null;}clearInterval(timer);timer=null;last='';ready=false;btn.setAttribute('aria-expanded','false');btn.focus();}
- function open(){if(frame)return;frame=document.createElement('iframe');frame.className='mas-haji-frame';frame.title='Haji virtual shopkeeper';frame.allow='microphone';frame.src=new URL('haji/widget.html',base).href;frame.setAttribute('loading','eager');frame.setAttribute('referrerpolicy','same-origin');document.body.append(frame);btn.setAttribute('aria-expanded','true');timer=setInterval(update,1200);}
+ function close(){if(playback){const a=playback.audio;try{a.pause();a.currentTime=0;}catch{}delete window.__masHajiPlayback;playback=null;}if(frame){frame.remove();frame=null;}clearInterval(timer);timer=null;last='';ready=false;btn.setAttribute('aria-expanded','false');btn.focus();}
+ function open(){if(frame)return;/* The actual user tap unlocks audible playback on mobile Safari. */try{const audio=new Audio(new URL('haji/welcome-v6.mp3',base).href);audio.muted=false;audio.volume=1;let started;try{started=Promise.resolve(audio.play()).then(()=>true,()=>false);}catch{started=Promise.resolve(false);}playback={audio,started};window.__masHajiPlayback=playback;}catch{}frame=document.createElement('iframe');frame.className='mas-haji-frame';frame.title='Haji virtual shopkeeper';frame.allow='microphone; autoplay';frame.src=new URL('haji/widget.html?v=speaker-on-1',base).href;frame.setAttribute('loading','eager');frame.setAttribute('referrerpolicy','same-origin');document.body.append(frame);btn.setAttribute('aria-expanded','true');timer=setInterval(update,1200);}
  btn.addEventListener('click',()=>frame?close():open());
  window.addEventListener('message',e=>{if(e.origin!==origin||!frame||e.source!==frame.contentWindow||!e.data)return;if(e.data.type==='mas-haji-ready'){ready=true;update();}if(e.data.type==='mas-haji-close')close();});
  window.addEventListener('mas-haji-catalog-change',update);
