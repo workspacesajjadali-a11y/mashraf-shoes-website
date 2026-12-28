@@ -937,17 +937,22 @@
 
   // Supabase: merge the database catalog with products.js. The file is the
   // source of truth — DB products add to it, never remove your products.
+  window.__masHajiCatalogState={status:'loading',dbIds:[]};
   if(window.SupabaseStore){
     window.SupabaseStore.loadProducts()
       .then(function(dbProducts){
-        if(!dbProducts || !dbProducts.length) return;
+        if(!dbProducts || !dbProducts.length) { window.__masHajiCatalogState={status:'unavailable',dbIds:[]}; window.dispatchEvent(new Event('mas-haji-catalog-change')); return; }
         window.products = window.SupabaseStore.mergeProducts(window.products, dbProducts);
         render();
+        window.__masHajiCatalogState={status:'ready',dbIds:dbProducts.map(p=>Number(p.id))};
+        window.dispatchEvent(new Event('mas-haji-catalog-change'));
       })
       .catch(function(err){
         console.error('Supabase product load failed (using static catalog):', err);
+        window.__masHajiCatalogState={status:'unavailable',dbIds:[]};
+        window.dispatchEvent(new Event('mas-haji-catalog-change'));
       });
-  }
+  } else { window.__masHajiCatalogState={status:'unavailable',dbIds:[]}; }
 </script>
 
 
@@ -998,5 +1003,7 @@
     </ul>
   </div>
 </noscript>
+<link rel="stylesheet" href="haji/launcher.css">
+<script src="haji/launcher.js" defer></script>
 </body>
 </html>

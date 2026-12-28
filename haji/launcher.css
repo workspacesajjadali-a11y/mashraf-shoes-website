@@ -1,0 +1,5 @@
+.mas-haji-launcher{position:fixed;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9998;min-height:48px;max-width:calc(100vw - 100px);padding:9px 13px;border-radius:28px;border:1px solid #10432e;background:#174c35;color:white;box-shadow:0 5px 17px #133d3637;font:650 13px/1.2 system-ui,sans-serif;cursor:pointer}
+.mas-haji-launcher:focus-visible{outline:3px solid #b4cb53;outline-offset:3px}
+.mas-haji-frame{position:fixed;left:7px;bottom:calc(76px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 14px));height:min(660px,calc(100dvh - 100px));z-index:9998;border:0;background:transparent;color-scheme:light}
+@media(min-width:800px){.mas-haji-frame{left:13px}}
+@media(prefers-reduced-motion:reduce){.mas-haji-launcher{scroll-behavior:auto}}
