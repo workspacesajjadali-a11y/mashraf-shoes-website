@@ -252,13 +252,16 @@
       return { signal: ctrl.signal };
     };
 
+    // Presentation receipt only; this does not change checkout behavior.
+    let motionOrderReceipt = false;
     // Save order to Supabase (primary database). Silent if not configured yet.
     if (window.SupabaseStore) {
       try{
-        await window.SupabaseStore.saveOrder({
+        const savedOrderReceipt = await window.SupabaseStore.saveOrder({
           orderId, name, phone, email, address, items: cart, itemsText,
           subtotal, deliveryCharge, total, paymentMethod: 'COD'
         });
+        motionOrderReceipt = !!(savedOrderReceipt && savedOrderReceipt.order_id === orderId);
       }catch(err){ console.error('Supabase order save failed:', err); }
     }
 
@@ -318,6 +321,11 @@
       }catch(err){ console.error('Could not clear saved cart:', err); }
     }
 
+    // The illustration only: never a direct URL, failed save, or unverified receipt.
+    try {
+      sessionStorage.removeItem('mas_order_motion_receipt');
+      if(motionOrderReceipt) sessionStorage.setItem('mas_order_motion_receipt', JSON.stringify({id:orderId,at:Date.now()}));
+    } catch (motionStorageError) { /* Preserve existing checkout redirect. */ }
     window.location.href = `order-confirmed?id=${orderId}`;
   });
 

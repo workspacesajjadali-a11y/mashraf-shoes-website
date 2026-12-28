@@ -82,6 +82,18 @@ function addToCart(productId, productName, color, size, price, image, deliveryCh
     });
   }
   saveCart(cart);
+  // Decorative feedback only after the existing local cart write succeeded.
+  // Never wait for or change cart functionality; never signal a failed write.
+  try {
+    var savedCart = getCart();
+    var savedItem = savedCart.find(function(item){
+      return item.productId === productId && item.color === color && item.size === size;
+    });
+    var intendedItem = existingIndex > -1 ? cart[existingIndex] : cart[cart.length - 1];
+    if(savedItem && intendedItem && savedItem.qty === intendedItem.qty){
+      document.dispatchEvent(new CustomEvent('mas:cart-added', {detail:{image:image,productName:productName}}));
+    }
+  } catch (motionError) { /* Animation must never affect the cart. */ }
 }
 
 function removeFromCart(index){
@@ -122,3 +134,17 @@ document.addEventListener('DOMContentLoaded', function(){
     }).catch(function(){});
   }
 });
+
+// Storefront-only presentation layer. All existing product pages already load cart.js.
+// No storefront enhancement is loaded on admin, account, checkout or marketing routes.
+(function(){
+  var route = location.pathname.replace(/\/$/,'').split('/').pop().replace(/\.html$/,'');
+  if(route && route !== 'index' && !/^product-[a-z0-9-]+$/.test(route)) return;
+  if(document.querySelector('script[data-mas-motion]')) return;
+  if(!document.querySelector('link[href="storefront-motion.css"]')){
+    var style = document.createElement('link'); style.rel = 'stylesheet'; style.href = 'storefront-motion.css';
+    document.head.appendChild(style);
+  }
+  var js = document.createElement('script'); js.src = 'storefront-motion.js'; js.setAttribute('data-mas-motion','true');
+  document.head.appendChild(js);
+})();

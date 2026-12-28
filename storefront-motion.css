@@ -1,0 +1,57 @@
+/* Scoped storefront photographs + purchase-success motion. No changes to catalog/cart controls. */
+.mas-visually-hidden{position:absolute!important;clip:rect(0,0,0,0)!important;width:1px!important;height:1px!important;overflow:hidden!important;white-space:nowrap!important}
+.mas-hero{background:#fff;color:#173c2a;position:relative;padding:8px 0 2px;overflow:hidden}
+.mas-hero-stage{position:relative;isolation:isolate;height:clamp(175px,36vw,390px);max-width:1060px;margin:auto;overflow:hidden;background:radial-gradient(ellipse at center,#fff 24%,#f9faf6 80%,#fff)}
+.mas-hero-track,.mas-gallery-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.mas-hero-track::-webkit-scrollbar,.mas-gallery-track::-webkit-scrollbar{display:none}
+.mas-hero-track{position:absolute;inset:0;z-index:5}
+.mas-hero-cell,.mas-gallery-cell{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.mas-hero-cell{display:grid;place-items:center;text-decoration:none;outline-offset:-4px}
+.mas-hero-cell svg{width:85%;height:85%;display:block;max-height:95%;filter:drop-shadow(0 8px 9px #142e1c18)}
+.mas-hero-enhanced .mas-hero-cell svg{visibility:hidden}
+.mas-hero-plane{position:absolute;left:50%;top:49%;width:85%;height:87%;display:grid;place-items:center;pointer-events:none;transform-origin:center;will-change:transform,opacity,filter}
+.mas-hero-plane svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 9px #142e1c20)}
+.mas-hero-stage::after{content:"";position:absolute;bottom:16%;width:42%;height:8%;left:29%;z-index:-1;background:radial-gradient(ellipse,#142e1c20,transparent 72%);filter:blur(6px);pointer-events:none}
+.mas-hero-nav{display:flex;align-items:center;justify-content:center;gap:18px;height:46px}
+.mas-arrow,.mas-dots button,.mas-gallery-dots button{border:0;background:transparent;color:#1B5E43;font:700 24px/1 system-ui,sans-serif;display:grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer;border-radius:8px;box-shadow:none}
+.mas-dots,.mas-gallery-dots{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.mas-dots button::after,.mas-gallery-dots button::after{content:"";width:8px;height:8px;background:#c4d1c5;border-radius:100px}
+.mas-dots button[aria-current="true"]::after,.mas-gallery-dots button[aria-current="true"]::after{width:22px;background:#1B5E43}
+.mas-hero button:focus-visible,.mas-hero a:focus-visible,.mas-gallery-dots button:focus-visible,.mas-gallery-track:focus-visible{outline:2px solid #1B5E43;outline-offset:-3px}
+.mas-gallery{position:relative;isolation:isolate}
+.mas-gallery:not(.zoomed) > #mainImage,.mas-gallery:not(.zoomed) > #mainImg{position:relative;z-index:2;transform:scale(.66);transform-origin:center;object-fit:contain;transition:transform .2s ease,opacity .2s ease}
+.mas-gallery .mas-gallery-neighbor{position:absolute!important;top:50%!important;display:block!important;width:34%!important;height:75%!important;aspect-ratio:auto!important;max-height:100%!important;object-fit:contain!important;pointer-events:none!important;opacity:.24;filter:blur(3px);border:0!important;z-index:1;transition:none!important}
+.mas-gallery-prev{left:0;transform:translateY(-50%)}
+.mas-gallery-next{right:0;transform:translateY(-50%)}
+.mas-gallery-track{position:absolute;inset:0;z-index:5}
+.mas-gallery-cell{pointer-events:none}
+.mas-gallery.zoomed .mas-gallery-track,.mas-gallery.zoomed .mas-gallery-neighbor{display:none!important}
+.mas-gallery-dots{margin:2px auto;gap:0}
+.mas-gallery-dots button{font-size:0}
+.mas-cart-motion{position:fixed;right:14px;top:clamp(80px,15vh,150px);width:220px;height:142px;z-index:10001;pointer-events:none;border-radius:16px;background:#fffffff5;box-shadow:0 10px 30px #203a2a22;overflow:hidden}
+.mas-cart-motion .mas-fly-photo{position:absolute;width:96px;height:78px;left:14px;top:34px;object-fit:contain;z-index:1;animation:masFly .78s cubic-bezier(.24,.72,.29,1) both}
+.mas-cart-motion .mas-bag{position:absolute;width:97px;height:102px;right:16px;bottom:12px;z-index:2;animation:masCatch .25s ease .58s both}
+@keyframes masFly{0%{transform:translate(0,0) rotate(-8deg);opacity:1}45%{transform:translate(62px,-26px) scale(.8);opacity:1}100%{transform:translate(98px,25px) scale(.28);opacity:0}}
+@keyframes masCatch{0%,100%{transform:scale(1)}55%{transform:scale(1.06,.93)}}
+.mas-order-motion{position:relative;width:min(92vw,340px);height:130px;margin:0 auto 18px;background:radial-gradient(ellipse,#fff,#f7f6ed);border-radius:14px;overflow:hidden;isolation:isolate}
+.mas-order-parcel{position:absolute;left:13%;bottom:24px;width:82px;height:67px;animation:masParcelOut .25s ease 1s forwards}
+.mas-order-body{position:absolute;inset:14px 0 0;background:#c89c68;border:2px solid #a77747;border-radius:3px}
+.mas-order-lid{position:absolute;top:7px;width:82px;height:16px;background:#dab17d;border:2px solid #a77747;transform-origin:left bottom;transform:rotate(-26deg);animation:masSealLid .35s ease .1s forwards;z-index:1}
+.mas-order-tape{position:absolute;left:33px;top:7px;width:19px;height:60px;background:#f0d8b4;transform-origin:top;transform:scaleY(0);animation:masSealTape .47s ease .46s forwards;z-index:2}
+.mas-order-van{position:absolute;left:0;bottom:15px;width:120px;height:75px;transform:translateX(-120%);animation:masDrive 1.15s ease 1.05s forwards}
+.mas-road{position:absolute;left:8%;width:84%;bottom:13px;border-bottom:1px dashed #aabaad}
+@keyframes masSealLid{to{transform:none}}@keyframes masSealTape{to{transform:scaleY(1)}}@keyframes masParcelOut{to{opacity:0;transform:scale(.9) translateY(8px)}}@keyframes masDrive{to{transform:translateX(310%)}}
+@media(max-width:600px){.mas-hero-stage{height:clamp(170px,47vw,285px)}.mas-hero-plane,.mas-hero-cell svg{width:92%;height:90%}.mas-hero-nav{gap:10px}.mas-cart-motion{width:190px;right:10px}.mas-gallery-dots button{min-width:44px}}
+@media(prefers-reduced-motion:reduce){.mas-hero-plane,.mas-gallery>*{will-change:auto!important;transition:none!important}.mas-cart-motion .mas-fly-photo{animation:none;opacity:0}.mas-cart-motion .mas-bag{animation:none}.mas-order-motion *{animation:none!important}.mas-order-lid{transform:none}.mas-order-tape{transform:scaleY(1)}.mas-order-parcel{opacity:1;transform:none}.mas-order-van{left:auto;right:6%;transform:none}}
+
+/* Entire current storefront catalog: three visible planes, only current and neighbors loaded. */
+.mas-hero-plane img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 8px 9px #142e1c14)}
+.mas-hero-stage{background:#fff}
+.mas-hero-nav{gap:4px}
+.mas-dots{max-width:min(57vw,264px);overflow-x:hidden;flex-wrap:nowrap;justify-content:flex-start;scrollbar-width:none;position:relative}
+.mas-dots button{flex:none}
+.mas-hero-count{font:700 11px/1 system-ui,sans-serif;min-width:40px;white-space:nowrap;text-align:center;color:#546a56}
+.mas-hero-angle{display:block;text-align:center;font:600 9px/1.2 system-ui,sans-serif;color:#647763;padding:1px 5px 5px}
+.mas-hero-missing{display:grid;place-items:center;text-align:center;font-size:clamp(11px,3vw,18px);font-weight:700;color:#315c42;width:100%;height:100%;padding:12px}
+.mas-hero:not(.mas-hero-enhanced) .mas-hero-nav,.mas-hero:not(.mas-hero-enhanced) .mas-hero-angle{display:none}
+@media(max-width:400px){.mas-dots{max-width:46vw}.mas-hero-nav{gap:2px}.mas-hero-count{min-width:34px;font-size:10px}}

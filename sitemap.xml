@@ -3,14 +3,14 @@
 
   <url>
     <loc>https://mashrafshoes.store/</loc>
-    <lastmod>2026-08-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
     <loc>https://mashrafshoes.store/sitemap</loc>
-    <lastmod>2026-08-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -236,4 +236,5 @@
 <url><loc>https://mashrafshoes.store/bridal-and-wedding-shoes-online</loc><lastmod>2026-09-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 <url><loc>https://mashrafshoes.store/shoe-size-guide-pakistan</loc><lastmod>2026-09-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
 <url><loc>https://mashrafshoes.store/khussa-vs-chappal-vs-jutti</loc><lastmod>2026-09-06</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://mashrafshoes.store/return-policy</loc><lastmod>2026-12-28</lastmod></url>
 </urlset>
