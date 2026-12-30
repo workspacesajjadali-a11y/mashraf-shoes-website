@@ -148,3 +148,12 @@ document.addEventListener('DOMContentLoaded', function(){
   var js = document.createElement('script'); js.src = 'storefront-motion.js'; js.setAttribute('data-mas-motion','true');
   document.head.appendChild(js);
 })();
+
+/* Haji optional shopper guidance loader. Does not change cart functions or order handling. */
+(function(){
+  var route=location.pathname.replace(/\/$/,'').split('/').pop().replace(/\.html$/,'');
+  if(!['product-view','cart','checkout'].includes(route))return;
+  try{if(!sessionStorage.getItem('mas_haji_journey_v1'))return;}catch{return;}
+  function mount(){if(document.getElementById('mas-haji-guide-loader'))return;var style=document.createElement('link');style.rel='stylesheet';style.href='haji/guide.css?v=1';document.head.appendChild(style);var script=document.createElement('script');script.id='mas-haji-guide-loader';script.src='haji/guide.js?v=1';document.body.appendChild(script);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
