@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "voice": "Puck",
+  "profile": "approved expressive natural Pakistani Urdu",
+  "state": "held_until_verified_new_bank",
+  "no_new_provider_calls": true,
+  "lines": [
+    {
+      "id": "journey-intro",
+      "spoken_urdu": "میں آپ کو پروڈکٹس دکھاتا ہوں۔ جو پسند آئے، اس پر دبا دیں، آپ اصل پروڈکٹ کے صفحے پر پہنچ جائیں گے۔",
+      "release": "not_generated"
+    },
+    {
+      "id": "journey-view",
+      "spoken_urdu": "مکمل پروڈکٹ دیکھنے کے لیے لنک پر دبا سکتے ہیں۔",
+      "release": "not_generated"
+    },
+    {
+      "id": "journey-product",
+      "spoken_urdu": "واہ جی، کیا بات ہے آپ کی پسند کی! اِس جوڑے کے رنگ اور سائز دیکھ لیں۔ پسند آیا تو کارٹ میں ڈال دیں۔",
+      "release": "not_generated"
+    },
+    {
+      "id": "journey-banter",
+      "spoken_urdu": "چلو جی، ایک بات بتاؤں؟ جوڑا پسند آ گیا ہے تو دیر کس بات کی؟ لیکن رنگ اور سائز پہلے اچھی طرح دیکھ لیجیے گا۔",
+      "release": "not_generated"
+    },
+    {
+      "id": "journey-cart-added",
+      "spoken_urdu": "واہ جی، بہترین انتخاب! جوڑا کارٹ میں ہے۔ اگر فیصلہ کر لیا ہے تو کارٹ کھولیں۔",
+      "release": "not_generated"
+    },
+    {
+      "id": "journey-cart",
+      "spoken_urdu": "چلیے، اب جوڑے اور رقم چیک کر لیں۔ فیصلہ ہو گیا ہو تو چیک آؤٹ دبائیں۔",
+      "release": "not_generated"
+    },
+    {
+      "id": "journey-address",
+      "spoken_urdu": "اب اپنا نام، فون، شہر اور مکمل ڈیلیوری ایڈریس درج کریں۔ ادائیگی اور ڈیلیوری کی اصل تفصیل نیچے دیکھیں۔",
+      "release": "not_generated"
+    },
+    {
+      "id": "journey-confirm",
+      "spoken_urdu": "ڈیلیوری چارج اور آخری رقم دیکھ لیں۔ پتہ درست ہے تو خود پلیس آرڈر دبائیں۔",
+      "release": "not_generated"
+    },
+    {
+      "id": "journey-order-saved",
+      "spoken_urdu": "بہت مبارک ہو! اگر آرڈر کی تصدیق ہو گئی ہے تو اپنا آرڈر نمبر کاپی کر لیں، آپ اسے ٹریک بھی کر سکتے ہیں۔",
+      "release": "not_generated"
+    },
+    {
+      "id": "journey-account",
+      "spoken_urdu": "اسی ای میل سے اپنا اکاؤنٹ بنا لیں یا لاگ اِن کریں۔ پھر اپنے محفوظ شدہ آرڈرز کی معلومات بھی دیکھ سکیں گے۔",
+      "release": "not_generated"
+    }
+  ]
+}

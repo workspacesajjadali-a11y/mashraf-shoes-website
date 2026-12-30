@@ -152,8 +152,8 @@ document.addEventListener('DOMContentLoaded', function(){
 /* Haji optional shopper guidance loader. Does not change cart functions or order handling. */
 (function(){
   var route=location.pathname.replace(/\/$/,'').split('/').pop().replace(/\.html$/,'');
-  if(!['product-view','cart','checkout'].includes(route))return;
-  try{if(!sessionStorage.getItem('mas_haji_journey_v1'))return;}catch{return;}
-  function mount(){if(document.getElementById('mas-haji-guide-loader'))return;var style=document.createElement('link');style.rel='stylesheet';style.href='haji/guide.css?v=1';document.head.appendChild(style);var script=document.createElement('script');script.id='mas-haji-guide-loader';script.src='haji/guide.js?v=1';document.body.appendChild(script);}
+  if(!(/^product-[a-z0-9-]+$/.test(route)||['cart','checkout'].includes(route)))return;
+  try{if(sessionStorage.getItem('mas_haji_follow_v3')==='off'||(!sessionStorage.getItem('mas_haji_journey_v1')&&sessionStorage.getItem('mas_haji_follow_v3')!=='on'))return;}catch{return;}
+  function mount(){if(document.getElementById('mas-haji-guide-loader'))return;var style=document.createElement('link');style.rel='stylesheet';style.href='haji/guide.css?v=2';document.head.appendChild(style);var script=document.createElement('script');script.id='mas-haji-guide-loader';script.src='haji/guide.js?v=2';document.body.appendChild(script);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
