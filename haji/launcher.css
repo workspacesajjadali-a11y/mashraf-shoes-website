@@ -3,3 +3,6 @@
 .mas-haji-frame{position:fixed;left:7px;bottom:calc(76px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 14px));height:min(660px,calc(100dvh - 100px));z-index:9998;border:0;background:transparent;color-scheme:light}
 @media(min-width:800px){.mas-haji-frame{left:13px}}
 @media(prefers-reduced-motion:reduce){.mas-haji-launcher{scroll-behavior:auto}}
+
+/* Compact, non-modal assistant; the storefront always remains scrollable. */
+.mas-haji-launcher{min-height:44px;bottom:calc(12px + env(safe-area-inset-bottom));font-size:12px;z-index:9800}.mas-haji-frame{left:8px;bottom:calc(62px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 82px));height:min(390px,48dvh);max-height:48dvh;z-index:9800;box-shadow:none;border-radius:14px}@media(min-width:800px){.mas-haji-frame{left:14px;width:340px;max-height:420px;height:min(420px,48dvh)}}
