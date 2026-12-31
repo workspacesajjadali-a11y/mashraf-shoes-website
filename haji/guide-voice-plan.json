@@ -2,7 +2,7 @@
   "schema": 1,
   "voice": "Puck",
   "profile": "approved expressive natural Pakistani Urdu",
-  "state": "held_until_verified_new_bank",
+  "state": "visual_guide_existing_recorded_voice_only",
   "no_new_provider_calls": true,
   "lines": [
     {
@@ -55,5 +55,6 @@
       "spoken_urdu": "اسی ای میل سے اپنا اکاؤنٹ بنا لیں یا لاگ اِن کریں۔ پھر اپنے محفوظ شدہ آرڈرز کی معلومات بھی دیکھ سکیں گے۔",
       "release": "not_generated"
     }
-  ]
+  ],
+  "release_policy": "Existing approved audio remains unchanged. Unrecorded route-specific instructions are shown in text only; no browser TTS or substitute voice."
 }

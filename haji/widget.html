@@ -45,7 +45,7 @@ let PRODUCT_PHOTOS={};
 let CATALOG=[];
 const AUDIO_FINGERPRINTS={"1":["Diamante Strap Sandals",1300,["Grey","Maroon","Multicolor (Black Sole)","Multicolor (Pink Sole)","Mustard","Pink","Silver (Black Sole)","White"]],"2":["Braided Toe-Ring Sandals",999,["Black","Red","White"]],"3":["Embellished Strap Flat Sandals",1999,["Black","Brown","Dark Brown"]],"4":["Men's Perforated Cross-Strap Casual Sandals",1499,["Black","Brown"]],"5":["Men's Peshawari Chappal – Traditional Pakistani Sandal",2199,["Black","Brown"]],"6":["Men's Premium Luxury-Style Loafers",2499,["Black","Brown"]],"7":["Colorful Embroidered Kids Khussa for Girls",799,["Multicolor"]],"8":["Men's Horsebit Buckle Loafers",2499,["Black","Brown"]],"9":["Men's Black Horsebit Tassel Loafers",2499,["Black"]],"10":["Men's Brown Casual Chappal",1499,["Brown"]],"11":["Faux-Fur Slide Sandals with Gold Emblem",1099,["Baby Pink","Black","Blue","Brown","Grey","Maroon","White"]],"12":["Medicated Comfort Slippers for Men",1499,["Tan"]],"13":["Ladies Comfort Slippers with Thick PU Sole",1599,["Beige"]],"14":["Men's Comfort Strap Sandals with PU Sole",1799,["Black","Dark Brown","Tan"]],"15":["Men's Cargo Sandals",1699,["Black","Tan"]],"16":["Jali Wala Khussa Floral",1799,["Black","Green","Light Yellow","Red"]],"17":["Kids' Cargo Sandals",1399,["Black","Tan"]],"18":["Men's Brown Criss-Cross Casual Sandal",1199,["Black","Brown"]],"19":["Red & Golden Stone Embellished Bridal Sandal",999,["Red"]],"20":["Green & Golden Embroidered Ladies Khussa",1499,["Mehndi Green","Red","Yellow"]],"21":["Grey Kids & Teens Casual Slide Chappal",700,["Green","Grey"]],"22":["Stone & Bead Embroidered Ladies Khussa",1099,["Black","Golden","White"]],"23":["Green Embroidered Kids Girls Khussa",800,["Green"]],"24":["Men's Royal Mocha Textured Buckle Loafers",2500,["Dark Chocolate Brown"]],"25":["Women's Maroon Golden Buckle Loafer Mules",1400,["Maroon"]],"26":["Women's Silver Glitter Golden Leaf Block Heel Pumps",1450,["Silver Grey"]],"27":["Women's Black Crystal Buckle Pointed Toe Flats",1299,["Black"]],"28":["Women's Tan Brown Golden Tip Pointed Toe Flats",1350,["Tan Brown"]],"29":["Women's Dark Green Golden Triangle Buckle Flats",1450,["Dark Green"]],"30":["Women's Black Rose Pearl Bow Pointed Toe Flats",1350,["Black"]],"31":["Men's Black & Red Mesh Lace-Up Sneakers",2399,["Black"]],"32":["Women's Mocha Brown Golden Emblem Loafers",1499,["Dark Brown"]]};
 const $=id=>document.getElementById(id);
-let state={},lang='ur',lastReply='';
+let state={},lang='ur',lastReply='',lastDirectClip=null;
 const t={
  roman:{welcome:'Assalam-o-alaikum! M Ashraf Shoes mein khush aamdeed. Main aap ko munasib jootay dhoondne mein help kar sakta hoon. Gents, ladies ya bachon ke liye chahiye?',ask:'Kis type ke jootay, size ya budget chahiye? Jitni detail aap bata dein, utna behtar selection milega.',match:'Aap ki pasand ke mutabiq ye options dekhein. Yeh listed prices aur sizes ka snapshot hai; actual stock live page par confirm karein.',none:'Is combination ka verified match is snapshot mein nahi mila. Aap color, size ya budget change kar dein, ya poora store check karein. Main ghalat stock ya size ka wada nahi karunga.',thanks:'Bohat shukriya! Agar aur help chahiye to bataiye.',policy:'Delivery, COD aur exchange ki current terms ke liye original store ya product page check karein. Main is demo mein order place nahi kar sakta.',reset:'Chaliye, naye siray se shuru karte hain. Gents, ladies ya bachon ke liye?',hello:'Wa alaikum assalam! Aap ke liye kis type ke jootay dhoondoon?',voice:'Read reply aloud only if a local voice is installed.',chips:['Gents','Ladies','Kids','Under 1500','Black','Size 42']},
  ur:{welcome:'السلام علیکم! ایم اشرف شوز میں خوش آمدید۔ میں آپ کو مناسب جوتے ڈھونڈنے میں مدد کر سکتا ہوں۔ مردوں، خواتین یا بچوں کے لیے چاہیے؟',ask:'کس قسم کے جوتے، سائز یا بجٹ چاہیے؟ جتنی تفصیل دیں گے اتنا بہتر انتخاب ملے گا۔',match:'آپ کی پسند کے مطابق یہ آپشن دیکھیں۔ یہ درج قیمتوں اور سائز کا محفوظ ریکارڈ ہے۔ اصل اسٹاک ویب سائٹ پر تصدیق کریں۔',none:'اس قیمت، سائز یا رنگ کا تصدیق شدہ انتخاب ہمارے محفوظ ریکارڈ میں نہیں ملا۔ کوئی شرط تبدیل کریں یا اصل ویب سائٹ دیکھیں۔',thanks:'بہت شکریہ! مزید مدد چاہیے تو بتائیے۔',policy:'ڈیلیوری، کیش آن ڈیلیوری اور ایکسچینج کی موجودہ شرائط اصل ویب سائٹ پر دیکھیں۔ اس نمونے میں آرڈر نہیں کیا جا سکتا۔',reset:'آئیے دوبارہ شروع کرتے ہیں۔ مردوں، خواتین یا بچوں کے لیے؟',hello:'وعلیکم السلام! آپ کے لیے کس قسم کے جوتے ڈھونڈوں؟',voice:'اگر مقامی آواز دستیاب ہو تو جواب پڑھا جا سکتا ہے۔',chips:['مردوں کے لیے','خواتین','بچے','1500 تک','کالا','سائز 42']},
@@ -96,7 +96,7 @@ function findMatches(prefs){
 const WELCOME="اَلسّلامُ عَلَیکُم! کیا حال ہے آپ کا؟ ٹھیک ہیں؟ میرا نام حاجی ہے، ایم اشرف شوز کی طرف سے آپ کی خدمت میں حاضر ہوں۔ سنائیں کیا لینا پسند کریں گے آپ؟ کس کے لیے جوتے لے رہے ہیں؟";
 const dialogue=window.MASHajiDialogue.createSession();
 function chooseDialogue(group,p=null,opts={}){return dialogue.pick(group,{lang,type:p?.type||state.type,...opts});}
-function playBank(item,token,onDone){if(!item||token!==playToken||!opened){if(onDone)onDone(false);return;}showReply(item.display);playText(item.spoken,item.audio,token,()=>{if(token===playToken&&opened&&onDone)onDone(true);});}
+function playBank(item,token,onDone){if(!item||token!==playToken||!opened){if(onDone)onDone(false);return;}showReply(item.display,null,item.audio);playText(item.spoken,item.audio,token,ok=>{if(token===playToken&&opened&&onDone)onDone(ok);});}
 function bankPrompt(group){const line=chooseDialogue(group);if(!line)return false;stopSpeech();const token=playToken;$('assist').setAttribute('data-awaiting','');playBank(line,token,()=>waitingForAnswer());return true;}
 const SALARY_JOKE='اگر ناراض نہ ہو تو ایک بات بولوں؟ یار، میرے مالک سے بولو میری سیلری بڑھا دے یار۔';
 let salarySaid=false,packingJokeSaid=false;
@@ -126,19 +126,11 @@ const maska={
 function speaking(on){voicePlaying=!!on;$('avatar').classList.toggle('speaking',voicePlaying);}
 function parentPlayback(){try{return window.parent!==window&&window.parent.__masHajiPlayback||null;}catch{return null;}}
  function player(){return parentPlayback()?.audio||$('welcome-audio');}
- function stopSpeech(){if(introTimer!==null){clearTimeout(introTimer);introTimer=null;}++playToken;$('assist').setAttribute('data-awaiting','');const audio=player();try{audio.pause();audio.currentTime=0;}catch(e){}if(window.speechSynthesis)window.speechSynthesis.cancel();speaking(false);}
-function localVoice(text,token,onDone){
+ function stopSpeech(){if(introTimer!==null){clearTimeout(introTimer);introTimer=null;}++playToken;$('assist').setAttribute('data-awaiting','');const audio=player();try{audio.pause();audio.currentTime=0;}catch(e){}audio.onended=audio.onerror=audio.onplaying=audio.onpause=null;speaking(false);}
+function recordingUnavailable(token,onDone){
  if(token!==playToken||!opened)return;
- if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){$('status').textContent='Voice unavailable; full product details are shown.';speaking(false);if(onDone)onDone(false);return;}
- const prefix=lang==='en'?'en':'ur';
- const voices=window.speechSynthesis.getVoices().filter(v=>v.localService===true&&v.lang.toLowerCase().startsWith(prefix));
- const voice=voices.find(v=>/\bmale\b|\bali\b|\basad\b|\bfahad\b/i.test(v.name))||voices[0];
- if(!voice){$('status').textContent='No compatible local voice; read the exact product details.';speaking(false);if(onDone)onDone(false);return;}
- const utterance=new SpeechSynthesisUtterance(window.MASHajiDialogue.spokenText(text,lang));utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.98;
- utterance.onstart=()=>{if(token===playToken&&opened)speaking(true);};
- utterance.onend=()=>{if(token===playToken){speaking(false);if(onDone)onDone(true);}};
- utterance.onerror=()=>{if(token===playToken){speaking(false);$('status').textContent='Speech playback unavailable; use text.';if(onDone)onDone(false);}};
- window.speechSynthesis.speak(utterance);
+ $('status').textContent=lang==='ur'?'اس ہدایت کی موجودہ ریکارڈنگ نہیں؛ مکمل تفصیل سامنے ہے۔':'No compatible recording; all details remain visible.';
+ speaking(false);if(onDone)onDone(false);
 }
 function playText(text,clip,token,onDone){
  if(token!==playToken||!opened)return;
@@ -146,13 +138,14 @@ function playText(text,clip,token,onDone){
  audio.src=new URL(clip,location.href).href;audio.muted=false;audio.onplaying=()=>{if(token===playToken&&opened)speaking(true);};
  audio.onpause=()=>{if(token===playToken)speaking(false);};
  audio.onended=()=>{if(token===playToken){speaking(false);if(onDone)onDone(true);}};
- const fallback=()=>{if(!failed&&token===playToken){failed=true;speaking(false);localVoice(text,token,onDone);}};
+ const fallback=()=>{if(!failed&&token===playToken){failed=true;speaking(false);recordingUnavailable(token,onDone);}};
  audio.onerror=fallback;try{const play=audio.play();if(play&&play.catch)play.catch(fallback);}catch(e){fallback();}
- }else localVoice(text,token,onDone);
+ }else recordingUnavailable(token,onDone);
 }
 function waitingForAnswer(){if(opened&&stage!=='intro'&&stage!=='intro-paused'&&stage!=='ended'&&!listening){$('status').textContent='Waiting for your answer · choose, speak or type.';$('assist').setAttribute('data-awaiting',stage);}}
 function announce(text,key=null){if(!opened)return;stopSpeech();const token=playToken;$('assist').setAttribute('data-awaiting','');playText(text,AUDIO_ASSETS[key],token,()=>{if(token===playToken)waitingForAnswer();});}
-function showReply(text,key=null){$('bubble').textContent=text;$('bubble').dir=/[\u0600-\u06ff]/.test(text)?'rtl':'auto';lastReply=text;lastClip=key;}
+function syncReplay(){const audioReady=lang!=='en'&&(stage==='intro'||stage==='intro-paused'||!!lastDirectClip);$('hear').disabled=!audioReady;}
+function showReply(text,key=null,clip=null){$('bubble').textContent=text;$('bubble').dir=/[\u0600-\u06ff]/.test(text)?'rtl':'auto';lastReply=text;lastClip=key;lastDirectClip=clip||AUDIO_ASSETS[key]||null;syncReplay();}
 function say(key){const group={size:'size',color:'color',hello:'greeting',reset:'greeting'}[key];if(group&&bankPrompt(group))return;const text=short[lang][key]||short[lang].ask;showReply(text,key==='match'?'results':key==='none'?'no-match':key);announce(text,lastClip);}
 function label(s){return lang==='ur'?({men:'مردوں کے لیے',women:'خواتین',kids:'بچے'}[s]||s):lang==='roman'?({men:'Gents',women:'Ladies',kids:'Bachay'}[s]||s):({men:'Men',women:'Women',kids:'Kids'}[s]||s);}
 function rawChip(txt,handler){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=txt;b.addEventListener('click',handler);return b;}
@@ -160,7 +153,7 @@ const TYPE_LABELS={sneakers:'اسنیکرز',loafers:'لوفرز',khussa:'کھس
 function showAffordable(){stopSpeech();const list=findMatches({...state,productId:undefined,budget:undefined});if(!list.length){say('none');return;}delete state.productId;state.budget=list[0].price;const cheap=findMatches(state);stage=state.size===undefined?'size':'result';setSequence(cheap);speakSelected(stage==='size'?'size':'match');choices();}
 function askBudget(){if(!bankPrompt('budget')){showReply(lang==='ur'?'آپ کتنے روپے تک خریدنا چاہیں گے؟':'What is your budget in PKR?','budget');announce(lastReply,'budget');}$('form').hidden=false;$('input').focus();}
 function choices(){
- const box=$('chips');box.replaceChildren();
+ syncReplay();const box=$('chips');box.replaceChildren();
  if(stage==='ended'){box.append(rawChip(lang==='ur'?'نیا انتخاب':'Start over',resetFlow));return;}
  if(stage==='category'||!state.category){for(const c of ['men','women','kids']){const b=rawChip(label(c),()=>chooseCategory(c));b.setAttribute('aria-label',c==='men'?'Men':c==='women'?'Women':'Kids');box.append(b);}return;}
  if(stage==='intro'||stage==='intro-paused'){
@@ -260,7 +253,7 @@ function resumeIntro(){
   seqIndex=introIndex;const p=sequence[seqIndex];drawSequence();
   showReply((lang==='ur'?'حاجی پیش کر رہا ہے: ':'Haji is showing: ')+p.title);
   $('status').textContent='Introducing '+(introIndex+1)+' of '+sequence.length+' · Stop or skip anytime.';
-  productNarrate(p,token,ok=>{if(token!==playToken||!opened)return;if(ok)heardProducts.add(p.id);$('status').textContent=lang==='ur'?'مکمل پروڈکٹ دیکھنے کے لیے لنک دبائیں':'Tap to view the full product.';const dwell=()=>{if(token!==playToken||!opened)return;introTimer=setTimeout(()=>{introTimer=null;if(token!==playToken||!opened||stage!=='intro')return;introIndex++;next();},3000);};const hint=lang==='ur'?'مکمل پروڈکٹ دیکھنے کے لیے لنک پر دبا سکتے ہیں۔':'Tap to see the complete product.';if(introIndex===0||introIndex%3===0){playText(hint,null,token,dwell);}else dwell();});
+  productNarrate(p,token,ok=>{if(token!==playToken||!opened)return;if(ok)heardProducts.add(p.id);$('status').textContent=lang==='ur'?'مکمل پروڈکٹ دیکھنے کے لیے لنک دبائیں':'Tap to view the full product.';const dwell=()=>{if(token!==playToken||!opened)return;introTimer=setTimeout(()=>{introTimer=null;if(token!==playToken||!opened||stage!=='intro')return;introIndex++;next();},3000);};dwell();});
  }if(introIndex===0){showReply(introInstruction);$('status').textContent=introInstruction;playText(introInstruction,null,token,()=>next());}else next();
 }
 function pauseIntro(){if(stage!=='intro')return;stopSpeech();stage='intro-paused';$('status').textContent='Paused. Resume, or skip to color.';choices();}
@@ -319,7 +312,7 @@ function openAssistant(){if(opened)return;opened=true;$('assist').hidden=false;$
  }}
 function closeAssistant(){if(!opened)return;if(stage==='intro')pauseIntro();opened=false;stopSpeech();if(recognition&&listening)try{recognition.abort();}catch(e){};$('assist').hidden=true;$('launch').setAttribute('aria-expanded','false');$('launch').focus();}
 $('launch').addEventListener('click',()=>opened?closeAssistant():openAssistant());$('start').addEventListener('click',openAssistant);$('close').addEventListener('click',()=>{closeAssistant();window.parent.postMessage({type:'mas-haji-close'},location.origin);});
-$('hear').addEventListener('click',()=>{if(stage==='intro'||stage==='intro-paused'){resumeIntro();return;}const msg=lastReply||WELCOME,clip=lastClip;announce(msg,clip);});
+$('hear').addEventListener('click',()=>{if(stage==='intro'||stage==='intro-paused'){resumeIntro();return;}if(!lastDirectClip||lang==='en')return;stopSpeech();const token=playToken;playText(lastReply||WELCOME,lastDirectClip,token,()=>{if(token===playToken)waitingForAnswer();});});
 $('keyboard').addEventListener('click',()=>{if(stage==='intro')pauseIntro();else stopSpeech();const form=$('form');form.hidden=!form.hidden;$('keyboard').setAttribute('aria-pressed',String(!form.hidden));if(!form.hidden)$('input').focus();});
 $('form').addEventListener('submit',e=>{e.preventDefault();send($('input').value);});
 $('language').addEventListener('change',()=>{if(stage==='intro')pauseIntro();lang=$('language').value;choices();showReply(short[lang].ask);stopSpeech();drawSequence();});
